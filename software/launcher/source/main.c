@@ -14,11 +14,11 @@ enum { TEXT_STATUS };
 static Text texts[] = {
 	[TEXT_STATUS] = {
 		.text = nullptr,
-		.color = COLOR_WHITE,
+		.color = COLOR_YELLOW,
 		.shadow.enabled = true,
 		.shadow.color = COLOR_BLACK,
-		.shadow.x_offset = 1,
-		.shadow.y_offset = 1,
+		.shadow.x_offset = 2,
+		.shadow.y_offset = 2,
 	},
 };
 
@@ -41,9 +41,7 @@ draw_wallpaper(void)
 		}
 	}
 
-	static u8 opacity = 0;
-	MausColor tint = {.a=opacity++, 255, 255, 255};
-	draw_image(ctx, &wallpaper, 0, 0, tint);
+	draw_image(ctx, &wallpaper, 0, 0, COLOR_WHITE);
 }
 
 static void
@@ -98,6 +96,9 @@ handle_event(MausEvent* event)
 static void
 run(void)
 {
+	MausColor statusbar_color = COLOR_BLACK;
+	statusbar_color.a = 128;
+
 	running = true;
 	MausEvent event = { 0 };
 	while (running)  {
@@ -109,7 +110,7 @@ run(void)
 		maus_clear(ctx, COLOR_BLACK);
 
 		draw_wallpaper();
-		ui_draw_statusbar(ctx, fonts.spleen_8x16, COLOR_BLACK,
+		ui_draw_statusbar(ctx, fonts.spleen_8x16, statusbar_color,
 		                  texts[TEXT_STATUS]);
 
 		maus_present(ctx);
