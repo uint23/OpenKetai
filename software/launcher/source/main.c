@@ -1,10 +1,78 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <maus.h>
+#include <ui.h>
+
+static void handle_event(Maus* maus_ctx, MausEvent* event);
+
+static bool running = false;
+
+static void
+handle_event(Maus* maus_ctx, MausEvent* event)
+{
+	switch (event->type) {
+	case MAUS_EV_CLOSE:
+		running = false;
+		break;
+
+	case MAUS_EV_KEY: {
+		MausKey key = event->key.key;
+
+		/* only react to key down and repeats */
+		if (!maus_ctx->key_syms[key])
+			break;
+
+		if (key == MAUS_KEY_UP) {
+			printf("pressed up\n");
+		}
+		if (key == MAUS_KEY_DOWN) {
+			printf("pressed down\n");
+		}
+		if (key == MAUS_KEY_LEFT) {
+			printf("pressed left\n");
+		}
+		if (key == MAUS_KEY_RIGHT) {
+			printf("pressed right\n");
+		}
+		fflush(stdout);
+	} break;
+
+	case MAUS_EV_NONE:
+	case MAUS_EV_MOUSE_BUTTON:
+	case MAUS_EV_MOUSE_MOTION:
+	case MAUS_EV_REDRAW:
+	case MAUS_EV_RESIZE:
+	case MAUS_EV_LAST:
+	default:
+		/* TODO: libutils */
+		fprintf(stderr, "Unhandled event type [%d]\n", event->type);
+	}
+}
 
 int
 main(void)
 {
-	printf("Hello launcher!\n");
+	Maus* maus_ctx = maus_init("Launcher", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+	if (!maus_ctx) {
+		/* TODO: libutils */
+		return EXIT_FAILURE;
+	}
+
+	if (!maus_create_window(maus_ctx)) {
+		/* TODO: libutils */
+		maus_close(maus_ctx);
+		return EXIT_FAILURE;
+	}
+
+	MausEvent event;
+	running = true;
+	while (running) {
+		maus_event_wait(maus_ctx, &event);
+		handle_event(maus_ctx, &event);
+		maus_clear(maus_ctx, COLOR_BLUE);
+		maus_present(maus_ctx);
+	}
+
 	return EXIT_SUCCESS;
 }
 
