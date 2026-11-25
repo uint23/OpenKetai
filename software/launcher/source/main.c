@@ -2,16 +2,50 @@
 #include <stdlib.h>
 
 #include <draw.h>
+#include <image.h>
 #include <io.h>
-#include <maus.h>
 #include <ui.h>
 
-static void handle_event(Maus* maus_ctx, MausEvent* event);
+static struct {
+	MausFont* spleen_8x16;
+} fonts = { nullptr };
+
+enum { TEXT_STATUS };
+static Text texts[] = {
+	[TEXT_STATUS] = {
+		.text = nullptr,
+		.color = COLOR_WHITE,
+		.shadow.enabled = true,
+		.shadow.color = COLOR_BLACK,
+		.shadow.x_offset = 1,
+		.shadow.y_offset = 1,
+	},
+};
+
+static Maus* ctx = nullptr;
+static Image wallpaper = { 0 };
 
 static bool running = false;
 
 static void
-handle_event(Maus* maus_ctx, MausEvent* event)
+draw_wallpaper(void)
+{
+	/* load wallpaper */
+	if (!wallpaper.pixels) {
+		const char* path = OPENKETAI_ROOT "/share/wallpapers/ocean_clouds.jpg";
+		wallpaper = image_load(path);
+		image_resize(&wallpaper, SCREEN_WIDTH, SCREEN_HEIGHT, IMAGE_FILL);
+		if (!wallpaper.pixels) {
+			warning("failed to load wallpaper: %s", error_string());
+			return;
+		}
+	}
+
+	draw_image(ctx, &wallpaper, 0, 0);
+}
+
+static void
+handle_event(MausEvent* event)
 {
 	switch (event->type) {
 	case MAUS_EV_CLOSE:
@@ -22,7 +56,7 @@ handle_event(Maus* maus_ctx, MausEvent* event)
 		MausKey key = event->key.key;
 
 		/* only react to key down and repeats */
-		if (!maus_ctx->key_syms[key])
+		if (!ctx->key_syms[key])
 			break;
 
 		if (key == MAUS_KEY_UP) {
@@ -59,42 +93,57 @@ handle_event(Maus* maus_ctx, MausEvent* event)
 	}
 }
 
-int
-main(void)
+static void
+run(void)
 {
-	Maus* maus_ctx = maus_init("Launcher", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-	if (!maus_ctx)
+	running = true;
+	MausEvent event = { 0 };
+	while (running)  {
+		while (maus_event_poll(ctx, &event)) {
+			handle_event(&event);
+			if (event.type == MAUS_EV_RESIZE)
+				maus_resize(ctx, SCREEN_WIDTH, SCREEN_HEIGHT);
+		}
+		maus_clear(ctx, COLOR_BLACK);
+
+		draw_wallpaper();
+		ui_draw_statusbar(ctx, fonts.spleen_8x16, COLOR_BLACK,
+		                  texts[TEXT_STATUS]);
+
+		maus_present(ctx);
+		maus_target_fps(ctx, 10);
+	}
+
+}
+
+static void
+setup(void)
+{
+	ctx = maus_init("Launcher", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+	if (!ctx)
 		fatal("failed to initialise Maus context");
 
-	if (!maus_create_window(maus_ctx))
+	if (!maus_create_window(ctx))
 		fatal("failed to create Maus window");
 
 	if (!ui_init())
 		fatal("ui_init: %s", error_string());
 
+	/* load fonts */
 	const char* spleen_8x16_path = OPENKETAI_ROOT "/share/fonts/spleen-8x16.bdf";
-	MausFont* spleen_8x16 = maus_font_load(spleen_8x16_path);
-	if (!spleen_8x16)
+	fonts.spleen_8x16 = maus_font_load(spleen_8x16_path);
+	if (!fonts.spleen_8x16)
 		fatal("failed to load font %s", spleen_8x16_path);
+}
 
-	running = true;
-	MausEvent event;
-	while (running)  {
-		while (maus_event_poll(maus_ctx, &event)) {
-			handle_event(maus_ctx, &event);
-			if (event.type == MAUS_EV_RESIZE)
-				maus_resize(maus_ctx, SCREEN_WIDTH, SCREEN_HEIGHT);
-		}
-		maus_clear(maus_ctx, COLOR_BLUE);
-
-		ui_draw_statusbar(maus_ctx, spleen_8x16, COLOR_BEIGE);
-
-		maus_present(maus_ctx);
-		maus_target_fps(maus_ctx, 10);
-	}
+int
+main(void)
+{
+	setup();
+	run();
 
 	ui_close();
-	maus_close(maus_ctx);
+	maus_close(ctx);
 
 	return EXIT_SUCCESS;
 }
