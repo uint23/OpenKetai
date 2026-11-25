@@ -4,6 +4,7 @@ libui = static_library(
   'ui',
   'source/ui.c',
   include_directories: libui_inc,
+  c_args: ['-DOPENKETAI_ROOT="' + (meson.project_source_root() / '..' / 'root') + '"'],
   dependencies: [libmaus_dep, libdraw_dep, libio_dep],
 )
 
