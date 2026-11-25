@@ -35,7 +35,7 @@ ui_init(void)
 	const char* path = "assets/spleen-8x16.bdf";
 	font = maus_font_load(path);
 	if (!font) {
-		set_error("Failed to load font %s", path);
+		set_error("failed to load font %s", path);
 		return false;
 	}
 

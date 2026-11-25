@@ -26,20 +26,20 @@ handle_event(Maus* maus_ctx, MausEvent* event)
 			break;
 
 		if (key == MAUS_KEY_UP) {
-			info("pressed up");
+			print("pressed up");
 		}
 		if (key == MAUS_KEY_DOWN) {
-			info("pressed down");
+			print("pressed down");
 		}
 		if (key == MAUS_KEY_LEFT) {
-			info("pressed left");
+			print("pressed left");
 		}
 		if (key == MAUS_KEY_RIGHT) {
-			info("pressed right");
+			print("pressed right");
 		}
 
 		if (key == MAUS_KEY_Q) {
-			info("Q pressed, quitting");
+			print("q pressed, quitting");
 			running = false;
 		}
 
@@ -55,7 +55,7 @@ handle_event(Maus* maus_ctx, MausEvent* event)
 	case MAUS_EV_RESIZE:
 	case MAUS_EV_LAST:
 	default:
-		warning("Unhandled event type [%d]", event->type);
+		warning("unhandled event type [%d]", event->type);
 	}
 }
 
@@ -64,10 +64,10 @@ main(void)
 {
 	Maus* maus_ctx = maus_init("Launcher", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 	if (!maus_ctx)
-		fatal("Failed to initialise Maus context");
+		fatal("failed to initialise Maus context");
 
 	if (!maus_create_window(maus_ctx))
-		fatal("Failed to create Maus window");
+		fatal("failed to create Maus window");
 
 	if (!ui_init())
 		fatal("ui_init: %s", error_string());

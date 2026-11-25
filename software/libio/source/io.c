@@ -25,19 +25,21 @@ error_string(void)
 	return error;
 }
 
-#define ap_print(ap_stream, ap_fmt) \
+#define ap_print(ap_stream, ap_prefix, ap_fmt) \
 	do { \
 		va_list ap; \
 		va_start(ap, ap_fmt); \
+		fputs(ap_prefix, ap_stream); \
 		vfprintf(ap_stream, ap_fmt, ap); \
 		va_end(ap); \
 		fputc('\n', ap_stream); \
 	} while (0)
 
-[[noreturn]] void fatal(const char* fmt, ...) { ap_print(stderr, fmt); exit(EXIT_FAILURE); }
-void warning(const char* fmt, ...) { ap_print(stderr, fmt); }
-void info(const char* fmt, ...) { ap_print(stderr, fmt); }
+void print(const char* fmt, ...) { ap_print(stdout, "", fmt); }
+[[noreturn]] void fatal(const char* fmt, ...) { ap_print(stderr, "fatal: ", fmt); exit(EXIT_FAILURE); }
+void warning(const char* fmt, ...) { ap_print(stderr, "warning: ", fmt); }
+void info(const char* fmt, ...) { ap_print(stderr, "info: ", fmt); }
 #ifndef NDEBUG
-void debug(const char* fmt, ...) { ap_print(stderr, fmt); }
+void debug(const char* fmt, ...) { ap_print(stderr, "debug: ", fmt); }
 #endif
 

@@ -7,6 +7,9 @@ void set_error(const char* fmt, ...);
 /* get the error string */
 const char* error_string(void);
 
+/* log message to stdout */
+void print(const char* fmt, ...);
+
 /* log message and die */
 [[noreturn]] void fatal(const char* fmt, ...);
 
