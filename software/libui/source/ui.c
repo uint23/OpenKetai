@@ -14,7 +14,7 @@ ui_draw_statusbar(Maus* ctx, MausColor color)
 
 	/* tmp: fill statusbar with ticks */
 	char ticks[256] = { 0 };
-	snprintf(ticks, 256, "%"PRIu64, maus_get_time_ns());
+	snprintf(ticks, 256, "%"PRIu64, (unsigned long long)maus_get_time_ns());
 	Text ticks_text = {
 		.text = ticks,
 		.color = COLOR_BLACK,
