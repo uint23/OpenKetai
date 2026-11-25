@@ -27,8 +27,8 @@ struct Text {
 	} shadow;
 };
 
-/* draw an image from (x, y) */
-void draw_image(Maus* ctx, const Image* image, int x, int y);
+/* draw an image from (x, y), modulated by tint */
+void draw_image(Maus* ctx, const Image* image, int x, int y, MausColor tint);
 
 /* draw a rectangle of from (x, y). no fill will use a 1px wireframe */
 void draw_rectangle(Maus* ctx, int x, int y, int width, int height,

@@ -41,7 +41,9 @@ draw_wallpaper(void)
 		}
 	}
 
-	draw_image(ctx, &wallpaper, 0, 0);
+	static u8 opacity = 0;
+	MausColor tint = {.a=opacity++, 255, 255, 255};
+	draw_image(ctx, &wallpaper, 0, 0, tint);
 }
 
 static void
@@ -111,7 +113,7 @@ run(void)
 		                  texts[TEXT_STATUS]);
 
 		maus_present(ctx);
-		maus_target_fps(ctx, 10);
+		maus_target_fps(ctx, 60);
 	}
 
 }

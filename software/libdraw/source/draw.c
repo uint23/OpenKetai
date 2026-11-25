@@ -8,9 +8,9 @@
 #define CLAMP(x, lo, hi) MIN(MAX((x), (lo)), (hi))
 
 void
-draw_image(Maus* ctx, const Image* image, int x, int y)
+draw_image(Maus* ctx, const Image* image, int x, int y, MausColor tint)
 {
-	if (!ctx || !image || !image->pixels)
+	if (!ctx || !ctx->bfb || !image || !image->pixels || !tint.a)
 		return;
 
 	/* visible region */
@@ -22,31 +22,44 @@ draw_image(Maus* ctx, const Image* image, int x, int y)
 	if (left >= right || top >= bottom)
 		return;
 
-	size_t size = (size_t)(right - left) * sizeof(u32);
+	bool untinted = MAUS_UNPACK_COL(tint) == 0xffffffffu;
+	int count = right - left;
 	for (int py = top; py < bottom; py++) {
 		const u32* src = image->pixels + (size_t)(py - y) * image->width + (left - x);
-		u32* dst = &MAUS_PIXEL_AT(ctx, left, py);
-		memcpy(dst, src, size);
+		/* copy opaque, untinted rows directly */
+		if (untinted) {
+			int i = 0;
+			while (i < count && (src[i] >> 24) == 255)
+				i++;
+
+			if (i == count) {
+				memcpy(&MAUS_PIXEL_AT(ctx, left, py), src, (size_t)count * sizeof(*src));
+				continue;
+			}
+		}
+
+		/* modulate each channel, then draw with alpha blending */
+		for (int i = 0; i < count; i++) {
+			MausColor color = MAUS_PACK_COL(src[i]);
+
+			if (!untinted)
+				color = maus_color_tint(color, tint);
+
+			maus_set_pixel(ctx, left + i, py, color);
+		}
 	}
 }
 
 void
 draw_rectangle(Maus* ctx, int x, int y, int width, int height, MausColor color, bool fill)
 {
-	u32 pixel = MAUS_UNPACK_COL(color);
+	if (!ctx || !ctx->bfb || !color.a)
+		return;
 
 	for (int dy = 0; dy < height; dy++) {
-		int py = y + dy;
-		if (py < 0 || py >= (int)ctx->height)
-			continue;
-
 		for (int dx = 0; dx < width; dx++) {
-			int px = x + dx;
-			if (px < 0 || px >= (int)ctx->width)
-				continue;
-
 			if (fill || dx == 0 || dy == 0 || dx == width - 1 || dy == height - 1)
-				MAUS_PIXEL_AT(ctx, px, py) = pixel;
+				maus_set_pixel(ctx, x + dx, y + dy, color);
 		}
 	}
 }
