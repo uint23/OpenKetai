@@ -2,12 +2,8 @@
 
 #include "ui.h"
 
-static void draw_rectangle(Maus* ctx, int x, int y, int width, int height, MausColor color, bool fill);
-
-/* draw a rectangle of `width`x`height` and color `color`. no fill will use a
-   1px wireframe */
-static void
-draw_rectangle(Maus* ctx, int x, int y, int width, int height, MausColor color, bool fill)
+void
+ui_draw_rectangle(Maus* ctx, int x, int y, int width, int height, MausColor color, bool fill)
 {
 	ule_u32 pixel = MAUS_UNPACK_COL(color);
 
@@ -31,6 +27,6 @@ void
 ui_draw_statusbar(Maus* ctx)
 {
 	MausColor col = {255, 0, 0, 0};
-	draw_rectangle(ctx, 0, 0, SCREEN_WIDTH, STATUSBAR_HEIGHT, col, true);
+	ui_draw_rectangle(ctx, 0, 0, SCREEN_WIDTH, STATUSBAR_HEIGHT, col, true);
 }
 

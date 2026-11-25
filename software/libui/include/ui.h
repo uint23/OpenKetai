@@ -8,6 +8,14 @@
 
 #define STATUSBAR_HEIGHT 24
 
+#define COLOR_BLUE (MausColor){255, 68, 86, 156}
+
+/* draw a rectangle of `width`x`height` and color `color`. no fill will use a
+   1px wireframe */
+void ui_draw_rectangle(Maus* ctx, int x, int y, int width, int height,
+                       MausColor color, bool fill);
+
+/* draw satusbar (240x24) at top of screen buffer */
 void ui_draw_statusbar(Maus* ctx);
 
 #endif /* UI_H */
