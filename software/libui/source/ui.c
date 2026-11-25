@@ -3,11 +3,10 @@
 
 #include <draw.h>
 #include <io.h>
-#include <maus.h>
 #include <ui.h>
 
 void
-ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color)
+ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color, Text text)
 {
 	int height = 2 + 2 +
 	             maus_get_text_height(font, "T");
@@ -16,17 +15,8 @@ ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color)
 	/* tmp: fill statusbar with ticks */
 	char ticks[256] = { 0 };
 	snprintf(ticks, 256, "%"PRIu64, (unsigned long long)maus_get_time_ns());
-	Text ticks_text = {
-		.text = ticks,
-		.color = COLOR_BLACK,
-		.shadow = {
-			.enabled = true,
-			.color = COLOR_BLUE,
-			.x_offset = 1,
-			.y_offset = 1,
-		},
-	};
-	draw_text(ctx, font, 3, 3, ticks_text);
+	text.text = ticks;
+	draw_text(ctx, font, 3, 3, text);
 }
 
 bool

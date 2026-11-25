@@ -1,11 +1,11 @@
 #ifndef UI_H
 #define UI_H
 
-#include <maus.h>
+#include <draw.h>
 
 /* draw satusbar to top of screen buffer
    height is automatically determined by font height */
-void ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color);
+void ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color, Text text);
 
 /* setup ui internals
    returns true on success, false with error string on failure*/

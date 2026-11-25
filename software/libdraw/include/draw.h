@@ -2,6 +2,7 @@
 #define DRAW_H
 
 #include <maus.h>
+#include <image.h>
 
 #define SCREEN_WIDTH  240
 #define SCREEN_HEIGHT 320
@@ -23,19 +24,17 @@ struct Text {
 
 		int x_offset;
 		int y_offset;
-
-		/* TODO */
-		float opacity;
-		int   radius;
 	} shadow;
 };
 
-/* draw a rectangle of `width`x`height` and color `color`. no fill will use a
-   1px wireframe */
+/* draw an image from (x, y) */
+void draw_image(Maus* ctx, const Image* image, int x, int y);
+
+/* draw a rectangle of from (x, y). no fill will use a 1px wireframe */
 void draw_rectangle(Maus* ctx, int x, int y, int width, int height,
                     MausColor color, bool fill);
 
-/* draw configured text to (x, y) */
+/* draw configured text from (x, y) */
 void draw_text(Maus* ctx, MausFont* font, int x, int y, Text text);
 
 #endif /* DRAW_H */
