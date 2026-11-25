@@ -2,6 +2,7 @@
 #include <inttypes.h>
 
 #include <draw.h>
+#include <io.h>
 #include <maus.h>
 #include <ui.h>
 
@@ -31,9 +32,12 @@ ui_draw_statusbar(Maus* ctx, MausColor color)
 bool
 ui_init(void)
 {
-	font = maus_font_load("assets/spleen-8x16.bdf");
-	if (!font)
-		return false; /* TODO: libutils */
+	const char* path = "assets/spleen-8x16.bdf";
+	font = maus_font_load(path);
+	if (!font) {
+		set_error("Failed to load font %s", path);
+		return false;
+	}
 
 	return true;
 }

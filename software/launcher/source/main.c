@@ -2,6 +2,7 @@
 #include <stdlib.h>
 
 #include <draw.h>
+#include <io.h>
 #include <maus.h>
 #include <ui.h>
 
@@ -25,20 +26,22 @@ handle_event(Maus* maus_ctx, MausEvent* event)
 			break;
 
 		if (key == MAUS_KEY_UP) {
-			printf("pressed up\n");
+			info("pressed up");
 		}
 		if (key == MAUS_KEY_DOWN) {
-			printf("pressed down\n");
+			info("pressed down");
 		}
 		if (key == MAUS_KEY_LEFT) {
-			printf("pressed left\n");
+			info("pressed left");
 		}
 		if (key == MAUS_KEY_RIGHT) {
-			printf("pressed right\n");
+			info("pressed right");
 		}
 
-		if (key == MAUS_KEY_Q)
+		if (key == MAUS_KEY_Q) {
+			info("Q pressed, quitting");
 			running = false;
+		}
 
 		fflush(stdout);
 	} break;
@@ -52,8 +55,7 @@ handle_event(Maus* maus_ctx, MausEvent* event)
 	case MAUS_EV_RESIZE:
 	case MAUS_EV_LAST:
 	default:
-		/* TODO: libutils */
-		fprintf(stderr, "Unhandled event type [%d]\n", event->type);
+		warning("Unhandled event type [%d]", event->type);
 	}
 }
 
@@ -61,22 +63,14 @@ int
 main(void)
 {
 	Maus* maus_ctx = maus_init("Launcher", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-	if (!maus_ctx) {
-		/* TODO: libutils */
-		return EXIT_FAILURE;
-	}
+	if (!maus_ctx)
+		fatal("Failed to initialise Maus context");
 
-	if (!maus_create_window(maus_ctx)) {
-		/* TODO: libutils */
-		maus_close(maus_ctx);
-		return EXIT_FAILURE;
-	}
+	if (!maus_create_window(maus_ctx))
+		fatal("Failed to create Maus window");
 
-	if (!ui_init()) {
-		/* TODO: libutils */
-		maus_close(maus_ctx);
-		return EXIT_FAILURE;
-	}
+	if (!ui_init())
+		fatal("ui_init: %s", error_string());
 
 	running = true;
 	MausEvent event;

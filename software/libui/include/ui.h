@@ -9,7 +9,7 @@
 void ui_draw_statusbar(Maus* ctx, MausColor color);
 
 /* setup ui internals
-   returns true on success, false on failure*/
+   returns true on success, false with error string on failure*/
 bool ui_init(void);
 
 /* close ui internals */

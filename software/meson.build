@@ -17,8 +17,8 @@ libmaus_dep = dependency(
   fallback: ['libmaus', 'maus_dep'],
 )
 
-subdir('libdraw')
 subdir('libio')
+subdir('libdraw')
 subdir('libui')
 
 subdir('launcher')
