@@ -72,6 +72,11 @@ main(void)
 	if (!ui_init())
 		fatal("ui_init: %s", error_string());
 
+	const char* spleen_8x16_path = OPENKETAI_ROOT "/share/fonts/spleen-8x16.bdf";
+	MausFont* spleen_8x16 = maus_font_load(spleen_8x16_path);
+	if (!spleen_8x16)
+		fatal("failed to load font %s", spleen_8x16_path);
+
 	running = true;
 	MausEvent event;
 	while (running)  {
@@ -82,7 +87,7 @@ main(void)
 		}
 		maus_clear(maus_ctx, COLOR_BLUE);
 
-		ui_draw_statusbar(maus_ctx, COLOR_BEIGE);
+		ui_draw_statusbar(maus_ctx, spleen_8x16, COLOR_BEIGE);
 
 		maus_present(maus_ctx);
 		maus_target_fps(maus_ctx, 10);

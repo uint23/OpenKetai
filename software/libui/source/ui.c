@@ -6,12 +6,12 @@
 #include <maus.h>
 #include <ui.h>
 
-MausFont* font = nullptr;
-
 void
-ui_draw_statusbar(Maus* ctx, MausColor color)
+ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color)
 {
-	draw_rectangle(ctx, 0, 0, SCREEN_WIDTH, STATUSBAR_HEIGHT, color, true);
+	int height = 2 + 2 +
+	             maus_get_text_height(font, "T");
+	draw_rectangle(ctx, 0, 0, SCREEN_WIDTH, height, color, true);
 
 	/* tmp: fill statusbar with ticks */
 	char ticks[256] = { 0 };
@@ -32,19 +32,12 @@ ui_draw_statusbar(Maus* ctx, MausColor color)
 bool
 ui_init(void)
 {
-	const char* path = OPENKETAI_ROOT "/share/fonts/spleen-8x16.bdf";
-	font = maus_font_load(path);
-	if (!font) {
-		set_error("failed to load font %s", path);
-		return false;
-	}
-
 	return true;
 }
 
 void
 ui_close(void)
 {
-	maus_font_free(font);
+	return;
 }
 

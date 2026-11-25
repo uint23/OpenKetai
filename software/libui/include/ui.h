@@ -3,10 +3,9 @@
 
 #include <maus.h>
 
-#define STATUSBAR_HEIGHT (24)
-
-/* draw satusbar (240x24) at top of screen buffer */
-void ui_draw_statusbar(Maus* ctx, MausColor color);
+/* draw satusbar to top of screen buffer
+   height is automatically determined by font height */
+void ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color);
 
 /* setup ui internals
    returns true on success, false with error string on failure*/
