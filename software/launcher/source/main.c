@@ -37,6 +37,7 @@ handle_event(Maus* maus_ctx, MausEvent* event)
 
 		if (key == MAUS_KEY_Q)
 			running = false;
+
 		fflush(stdout);
 	} break;
 
@@ -67,14 +68,27 @@ main(void)
 		return EXIT_FAILURE;
 	}
 
-	MausEvent event;
-	running = true;
-	while (running) {
-		maus_event_wait(maus_ctx, &event);
-		handle_event(maus_ctx, &event);
-		maus_clear(maus_ctx, COLOR_BLUE);
-		maus_present(maus_ctx);
+	if (!ui_init()) {
+		/* TODO: libutils */
+		maus_close(maus_ctx);
+		return EXIT_FAILURE;
 	}
+
+	running = true;
+	MausEvent event;
+	while (running)  {
+		while (maus_event_poll(maus_ctx, &event))
+			handle_event(maus_ctx, &event);
+		maus_clear(maus_ctx, COLOR_BLUE);
+
+		ui_draw_statusbar(maus_ctx);
+
+		maus_present(maus_ctx);
+		maus_target_fps(maus_ctx, 10);
+	}
+
+	ui_close();
+	maus_close(maus_ctx);
 
 	return EXIT_SUCCESS;
 }
