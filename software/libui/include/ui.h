@@ -18,5 +18,12 @@ void ui_draw_rectangle(Maus* ctx, int x, int y, int width, int height,
 /* draw satusbar (240x24) at top of screen buffer */
 void ui_draw_statusbar(Maus* ctx);
 
+/* setup ui internals
+   returns true on success, false on failure*/
+bool ui_init(void);
+
+/* close ui internals */
+void ui_close(void);
+
 #endif /* UI_H */
 

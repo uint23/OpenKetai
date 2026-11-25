@@ -1,6 +1,9 @@
 #include <maus.h>
+#include <maus_font.h>
 
 #include "ui.h"
+
+MausFont* font = nullptr;
 
 void
 ui_draw_rectangle(Maus* ctx, int x, int y, int width, int height, MausColor color, bool fill)
@@ -28,5 +31,21 @@ ui_draw_statusbar(Maus* ctx)
 {
 	MausColor col = {255, 0, 0, 0};
 	ui_draw_rectangle(ctx, 0, 0, SCREEN_WIDTH, STATUSBAR_HEIGHT, col, true);
+}
+
+bool
+ui_init(void)
+{
+	font = maus_font_load("assets/spleen-8x16.bdf");
+	if (!font)
+		return false; /* TODO: libutils */
+
+	return true;
+}
+
+void
+ui_close(void)
+{
+	maus_font_free(font);
 }
 
