@@ -81,8 +81,11 @@ main(void)
 	running = true;
 	MausEvent event;
 	while (running)  {
-		while (maus_event_poll(maus_ctx, &event))
+		while (maus_event_poll(maus_ctx, &event)) {
 			handle_event(maus_ctx, &event);
+			if (event.type == MAUS_EV_RESIZE)
+				maus_resize(maus_ctx, SCREEN_WIDTH, SCREEN_HEIGHT);
+		}
 		maus_clear(maus_ctx, COLOR_BLUE);
 
 		ui_draw_statusbar(maus_ctx, COLOR_BEIGE);
