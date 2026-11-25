@@ -85,7 +85,7 @@ main(void)
 			handle_event(maus_ctx, &event);
 		maus_clear(maus_ctx, COLOR_BLUE);
 
-		ui_draw_statusbar(maus_ctx);
+		ui_draw_statusbar(maus_ctx, COLOR_BEIGE);
 
 		maus_present(maus_ctx);
 		maus_target_fps(maus_ctx, 10);

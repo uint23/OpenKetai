@@ -6,7 +6,7 @@
 #define STATUSBAR_HEIGHT (24)
 
 /* draw satusbar (240x24) at top of screen buffer */
-void ui_draw_statusbar(Maus* ctx);
+void ui_draw_statusbar(Maus* ctx, MausColor color);
 
 /* setup ui internals
    returns true on success, false on failure*/

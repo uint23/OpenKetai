@@ -8,16 +8,16 @@
 MausFont* font = nullptr;
 
 void
-ui_draw_statusbar(Maus* ctx)
+ui_draw_statusbar(Maus* ctx, MausColor color)
 {
-	draw_rectangle(ctx, 0, 0, SCREEN_WIDTH, STATUSBAR_HEIGHT, COLOR_BLACK, true);
+	draw_rectangle(ctx, 0, 0, SCREEN_WIDTH, STATUSBAR_HEIGHT, color, true);
 
 	/* tmp: fill statusbar with ticks */
 	char ticks[256] = { 0 };
 	snprintf(ticks, 256, "%"PRIu64, maus_get_time_ns());
 	Text ticks_text = {
 		.text = ticks,
-		.color = COLOR_WHITE,
+		.color = COLOR_BLACK,
 		.shadow = {
 			.enabled = true,
 			.color = COLOR_BLUE,

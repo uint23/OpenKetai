@@ -7,6 +7,7 @@
 #define SCREEN_HEIGHT 320
 
 #define COLOR_BLUE  (MausColor){255, 68,  86,  156}
+#define COLOR_BEIGE (MausColor){255, 255, 242, 219}
 #define COLOR_WHITE (MausColor){255, 255, 255, 255}
 #define COLOR_BLACK (MausColor){255, 0,   0,   0  }
 
