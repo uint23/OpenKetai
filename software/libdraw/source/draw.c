@@ -1,5 +1,34 @@
-#include <maus.h>
 #include <draw.h>
+#include <maus.h>
+#include <string.h>
+
+/* TODO: where to put */
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#define CLAMP(x, lo, hi) MIN(MAX((x), (lo)), (hi))
+
+void
+draw_image(Maus* ctx, const Image* image, int x, int y)
+{
+	if (!ctx || !image || !image->pixels)
+		return;
+
+	/* visible region */
+	int left   = MAX(x, 0);
+	int top    = MAX(y, 0);
+	int right  = MIN(x + image->width,  (int)ctx->width);
+	int bottom = MIN(y + image->height, (int)ctx->height);
+
+	if (left >= right || top >= bottom)
+		return;
+
+	size_t size = (size_t)(right - left) * sizeof(u32);
+	for (int py = top; py < bottom; py++) {
+		const u32* src = image->pixels + (size_t)(py - y) * image->width + (left - x);
+		u32* dst = &MAUS_PIXEL_AT(ctx, left, py);
+		memcpy(dst, src, size);
+	}
+}
 
 void
 draw_rectangle(Maus* ctx, int x, int y, int width, int height, MausColor color, bool fill)
