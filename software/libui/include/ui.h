@@ -8,7 +8,9 @@
 
 #define STATUSBAR_HEIGHT 24
 
-#define COLOR_BLUE (MausColor){255, 68, 86, 156}
+#define COLOR_BLUE  (MausColor){255, 68,  86,  156}
+#define COLOR_WHITE (MausColor){255, 255, 255, 255}
+#define COLOR_BLACK (MausColor){255, 0,   0,   0  }
 
 /* draw a rectangle of `width`x`height` and color `color`. no fill will use a
    1px wireframe */
