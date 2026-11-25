@@ -41,9 +41,11 @@ handle_event(Maus* maus_ctx, MausEvent* event)
 		fflush(stdout);
 	} break;
 
-	case MAUS_EV_NONE:
-	case MAUS_EV_MOUSE_BUTTON:
 	case MAUS_EV_MOUSE_MOTION:
+		break; /* annoying */
+
+	case MAUS_EV_MOUSE_BUTTON:
+	case MAUS_EV_NONE:
 	case MAUS_EV_REDRAW:
 	case MAUS_EV_RESIZE:
 	case MAUS_EV_LAST:
