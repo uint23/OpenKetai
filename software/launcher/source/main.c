@@ -34,6 +34,9 @@ handle_event(Maus* maus_ctx, MausEvent* event)
 		if (key == MAUS_KEY_RIGHT) {
 			printf("pressed right\n");
 		}
+
+		if (key == MAUS_KEY_Q)
+			running = false;
 		fflush(stdout);
 	} break;
 
