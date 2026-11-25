@@ -10,8 +10,7 @@ MausFont* font = nullptr;
 void
 ui_draw_statusbar(Maus* ctx)
 {
-	MausColor col = {255, 0, 0, 0};
-	draw_rectangle(ctx, 0, 0, SCREEN_WIDTH, STATUSBAR_HEIGHT, col, true);
+	draw_rectangle(ctx, 0, 0, SCREEN_WIDTH, STATUSBAR_HEIGHT, COLOR_BLACK, true);
 
 	/* tmp: fill statusbar with ticks */
 	char ticks[256] = { 0 };
