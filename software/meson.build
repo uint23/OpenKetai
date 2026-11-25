@@ -7,11 +7,18 @@ project(
   ],
 )
 
-maus_dep = dependency(
+add_project_arguments(
+  '-DULE_SHORT_TYPE_NAMES',
+  language: 'c',
+)
+
+libmaus_dep = dependency(
   'maus',
   fallback: ['libmaus', 'maus_dep'],
 )
 
+subdir('libdraw')
 subdir('libui')
+
 subdir('launcher')
 

@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
+
+#include <draw.h>
 #include <maus.h>
 #include <ui.h>
 
