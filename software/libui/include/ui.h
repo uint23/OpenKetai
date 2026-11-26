@@ -12,7 +12,9 @@ struct View {
 };
 
 struct Tile {
-	int height; /* total height this tile will take */
+	int  height; /* total height this tile will take */
+	bool focusable;
+	bool focused;
 
 	/* this function gets called every ui_draw_view
 	   area is a virtual maus area for drawing; you should not use this for
@@ -27,6 +29,13 @@ void ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color, Text text);
 /* draw a view to screen buffer
    returns true on success else false and sets error string on failure*/
 bool ui_draw_view(Maus* ctx, View* view);
+
+/* focus next focusable tile */
+void ui_focus_next(View* view);
+
+/* focus previous focusable tile */
+void ui_focus_previous(View* view);
+
 
 #endif /* UI_H */
 

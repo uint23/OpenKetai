@@ -6,6 +6,44 @@
 #include <io.h>
 #include <ui.h>
 
+static int
+find_focused(View* view)
+{
+	for (size_t i = 0; i < view->tiles_count; i++) {
+		if (view->tiles[i].focused)
+			return i;
+	}
+
+	return -1;
+}
+
+static void
+focus(View* view, bool reverse)
+{
+	if (!view || !view->tiles || !view->tiles_count)
+		return;
+
+	size_t count = view->tiles_count;
+	int focused = find_focused(view);
+
+	size_t i = focused >= 0 ?
+	           (size_t)focused :
+	           (reverse ? 0 : count - 1);
+
+	for (size_t n = 0; n < count; n++) {
+		i = reverse ? (i + count - 1) % count : (i + 1) % count;
+
+		if (!view->tiles[i].focusable)
+			continue;
+
+		if (focused >= 0)
+			view->tiles[focused].focused = false;
+
+		view->tiles[i].focused = true;
+		return;
+	}
+}
+
 bool
 ui_draw_view(Maus* ctx, View* view)
 {
@@ -56,5 +94,17 @@ ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color, Text text)
 	snprintf(ticks, 256, "%"PRIu64, (uint64_t)maus_get_time_ns());
 	text.text = ticks;
 	draw_text(ctx, font, 3, 3, text);
+}
+
+void
+ui_focus_next(View* view)
+{
+	focus(view, false);
+}
+
+void
+ui_focus_previous(View* view)
+{
+	focus(view, true);
 }
 
