@@ -9,35 +9,36 @@
 bool
 ui_draw_view(Maus* ctx, View* view)
 {
-	if (!view) {
-		set_error("view is null");
+	if (!ctx || !ctx->bfb || !view || !view->tiles) {
+		set_error("invalid view or context");
 		return false;
 	}
 
-	if (!view->tiles) {
-		set_error("view->tiles is null");
-		return false;
-	}
+	int y = 0;
 
-	int height_ptr = 0;
 	for (size_t i = 0; i < view->tiles_count; i++) {
 		Tile* tile = &view->tiles[i];
-		tile->position = height_ptr;
-		tile->start = &MAUS_PIXEL_AT(ctx, 0, height_ptr);
 
-		if (tile->height < 0) {
-			set_error("tile height is negative (%d)", tile->height);
+		if (tile->height < 0 ||
+		    (unsigned)tile->height > ctx->height - y) {
+			set_error("invalid tile height (%d)", tile->height);
 			return false;
 		}
 
-		height_ptr += tile->height;
-		if (height_ptr > SCREEN_HEIGHT) {
-			set_error("tile exceeds maximum screen height by %dpx",
-			          height_ptr - SCREEN_HEIGHT);
-			return false;
-		}
+		if (!tile->height)
+			continue;
 
-		tile->draw(tile);
+		Maus area = {
+			.bfb = ctx->bfb + y * ctx->stride,
+			.width = ctx->width,
+			.height = tile->height,
+			.stride = ctx->stride
+		};
+
+		y += area.height;
+
+		if (tile->draw)
+			tile->draw(tile, &area);
 	}
 
 	return true;

@@ -4,9 +4,8 @@
 #include "status.h"
 
 void
-status_draw(Tile* self)
+status_draw(Tile*, Maus* area)
 {
-	int text_height = maus_get_text_height(fonts.spleen_8x16, "text");
 	Text text = {
 		.text = "Hello OpenKetai",
 		.color = COLOR_WHITE,
@@ -16,13 +15,5 @@ status_draw(Tile* self)
 		.shadow.y_offset = 1,
 	};
 
-	/* origins */
-	int ox = 0;
-	int oy = self->position;
-
-	if ((oy + text_height) > (self->position + self->height))
-		return;
-
-	draw_text(ctx, fonts.spleen_8x16, ox, oy, text);
+	draw_text(area, fonts.spleen_8x16, 0, 0, text);
 }
-

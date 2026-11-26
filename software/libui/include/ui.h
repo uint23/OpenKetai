@@ -12,12 +12,12 @@ struct View {
 };
 
 struct Tile {
-	int  height;   /* total height this tile will take */
-	int  position; /* y position on screen buffer */
-	u32* start;    /* starting pixel on screen buffer */
+	int  height; /* total height this tile will take */
 
-	/* this function gets called every ui_draw_view */
-	void (*draw)(Tile* self);
+	/* this function gets called every ui_draw_view
+	   area is a virtual maus area for drawing; you should not use this for
+	   anything other than drawing */
+	void (*draw)(Tile* self, Maus* area);
 };
 
 /* draw satusbar to top of screen buffer
@@ -25,7 +25,7 @@ struct Tile {
 void ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color, Text text);
 
 /* draw a view to screen buffer
- * returns true on success else false and sets error string on failure*/
+   returns true on success else false and sets error string on failure*/
 bool ui_draw_view(Maus* ctx, View* view);
 
 #endif /* UI_H */
