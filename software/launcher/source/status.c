@@ -6,6 +6,9 @@
 void
 status_draw(Tile*, Maus* area)
 {
+	draw_rectangle(area, 0, 0, area->width, area->height,
+	              (MausColor){128, 0, 0, 0}, true);
+
 	Text text = {
 		.text = "Hello OpenKetai",
 		.color = COLOR_WHITE,

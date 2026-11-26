@@ -12,7 +12,7 @@ struct View {
 };
 
 struct Tile {
-	int  height; /* total height this tile will take */
+	int height; /* total height this tile will take */
 
 	/* this function gets called every ui_draw_view
 	   area is a virtual maus area for drawing; you should not use this for
