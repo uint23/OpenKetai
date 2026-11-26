@@ -4,14 +4,14 @@
 #include "status.h"
 
 void
-status_draw(Tile*, Maus* area)
+status_draw(Tile* self, Maus* area)
 {
 	draw_rectangle(area, 0, 0, area->width, area->height,
 	              (MausColor){128, 0, 0, 0}, true);
 
 	Text text = {
 		.text = "Hello OpenKetai",
-		.color = COLOR_WHITE,
+		.color = self->focused ? COLOR_YELLOW : COLOR_WHITE,
 		.shadow.enabled = true,
 		.shadow.color = COLOR_BLACK,
 		.shadow.x_offset = 1,

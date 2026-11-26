@@ -13,13 +13,27 @@ Fonts fonts = {};
 
 enum { TILE_STATUS, TILE_CLOCK, TILE_APPS, TILE_LAST };
 static Tile tiles[] = {
-	[TILE_STATUS] = { .height=20, .draw=status_draw },
-	[TILE_CLOCK]  = { .height=20, .draw=status_draw },
-	[TILE_APPS]   = { .height=20, .draw=status_draw },
+	[TILE_STATUS] = {
+		.height = 20,
+		.draw = status_draw,
+		.focusable = true,
+	},
+	[TILE_CLOCK] = {
+		.height = 20,
+		.focusable = true,
+		.focused = true,
+		.draw = status_draw,
+	},
+	[TILE_APPS] = {
+		.height = 20,
+		.focusable = true,
+		.draw = status_draw,
+	},
 };
 
 static Image wallpaper = {};
 static bool running = false;
+static View* gview = nullptr;
 
 static void
 draw_wallpaper(void)
@@ -56,19 +70,12 @@ handle_event(MausEvent* event)
 		if (!ctx->key_syms[key])
 			break;
 
-		if (key == MAUS_KEY_UP) {
-			print("pressed up");
+		if (key == MAUS_KEY_SHIFT_R) {
+			ui_focus_next(gview);
 		}
-		if (key == MAUS_KEY_DOWN) {
-			print("pressed down");
+		if (key == MAUS_KEY_ENTER) {
+			ui_focus_previous(gview);
 		}
-		if (key == MAUS_KEY_LEFT) {
-			print("pressed left");
-		}
-		if (key == MAUS_KEY_RIGHT) {
-			print("pressed right");
-		}
-
 		if (key == MAUS_KEY_Q) {
 			print("q pressed, quitting");
 			running = false;
@@ -95,10 +102,11 @@ run(void)
 {
 	running = true;
 	MausEvent event = {};
-	View view = {
+	static View view = {
 		.tiles = tiles,
 		.tiles_count = TILE_LAST,
 	};
+	gview = &view;
 	while (running)  {
 		while (maus_event_poll(ctx, &event))
 			handle_event(&event);
