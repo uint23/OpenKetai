@@ -18,7 +18,7 @@ static Tile tiles[] = {
 	[TILE_APPS]   = { .height=20, .draw=status_draw },
 };
 
-static Image wallpaper = { 0 };
+static Image wallpaper = {};
 static bool running = false;
 
 static void
@@ -94,7 +94,7 @@ static void
 run(void)
 {
 	running = true;
-	MausEvent event = { 0 };
+	MausEvent event = {};
 	View view = {
 		.tiles = tiles,
 		.tiles_count = TILE_LAST,

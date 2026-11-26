@@ -28,7 +28,7 @@ image_load(const char* path)
 	unsigned char* data = path ? stbi_load(path, &width, &height, nullptr, 4) : nullptr;
 	if (!data) {
 		set_error("could not load image: %s", path ? path : "null path");
-		return (Image){ 0 };
+		return (Image){};
 	}
 
 	/* convert rgba to argb */
@@ -161,6 +161,6 @@ image_free(Image* image)
 {
 	if (image) {
 		free(image->pixels);
-		*image = (Image){ 0 };
+		*image = (Image){};
 	}
 }
