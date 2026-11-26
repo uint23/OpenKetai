@@ -4,14 +4,14 @@
 #include <maus.h>
 #include <image.h>
 
-#define SCREEN_WIDTH  240
-#define SCREEN_HEIGHT 320
+constexpr int SCREEN_WIDTH = 240;
+constexpr int SCREEN_HEIGHT = 320;
 
-#define COLOR_BLUE   (MausColor){255, 68,  86,  156}
-#define COLOR_YELLOW (MausColor){255, 255, 255, 0  }
-#define COLOR_BEIGE  (MausColor){255, 255, 242, 219}
-#define COLOR_WHITE  (MausColor){255, 255, 255, 255}
-#define COLOR_BLACK  (MausColor){255, 0,   0,   0  }
+constexpr MausColor COLOR_BLUE = {255, 68,  86,  156};
+constexpr MausColor COLOR_YELLOW = {255, 255, 255, 0  };
+constexpr MausColor COLOR_BEIGE = {255, 255, 242, 219};
+constexpr MausColor COLOR_WHITE = {255, 255, 255, 255};
+constexpr MausColor COLOR_BLACK = {255, 0,   0,   0  };
 
 typedef struct Text Text;
 
