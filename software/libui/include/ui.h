@@ -3,10 +3,30 @@
 
 #include <draw.h>
 
+typedef struct View View;
+typedef struct Tile Tile;
+
+struct View {
+	Tile*  tiles;
+	size_t tiles_count;
+};
+
+struct Tile {
+	int  height;   /* total height this tile will take */
+	int  position; /* y position on screen buffer */
+	u32* start;    /* starting pixel on screen buffer */
+
+	/* this function gets called every ui_draw_view */
+	void (*draw)(Tile* self);
+};
+
 /* draw satusbar to top of screen buffer
    height is automatically determined by font height */
 void ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color, Text text);
 
+/* draw a view to screen buffer
+ * returns true on success else false and sets error string on failure*/
+bool ui_draw_view(Maus* ctx, View* view);
 
 #endif /* UI_H */
 
