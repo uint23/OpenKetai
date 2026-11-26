@@ -1,30 +1,24 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <draw.h>
 #include <image.h>
 #include <io.h>
 #include <ui.h>
 
-static struct {
-	MausFont* spleen_8x16;
-} fonts = { nullptr };
+#include "launcher.h"
+#include "status.h"
 
-enum { TEXT_STATUS };
-static Text texts[] = {
-	[TEXT_STATUS] = {
-		.text = nullptr,
-		.color = COLOR_YELLOW,
-		.shadow.enabled = true,
-		.shadow.color = COLOR_BLACK,
-		.shadow.x_offset = 2,
-		.shadow.y_offset = 2,
-	},
+Maus* ctx = nullptr;
+Fonts fonts = {};
+
+enum { TILE_STATUS, TILE_CLOCK, TILE_APPS, TILE_LAST };
+static Tile tiles[] = {
+	[TILE_STATUS] = { .height=20, .draw=status_draw },
+	[TILE_CLOCK]  = { .height=20, .draw=status_draw },
+	[TILE_APPS]   = { .height=20, .draw=status_draw },
 };
 
-static Maus* ctx = nullptr;
 static Image wallpaper = { 0 };
-
 static bool running = false;
 
 static void
@@ -34,9 +28,12 @@ draw_wallpaper(void)
 	if (!wallpaper.pixels) {
 		const char* path = OPENKETAI_ROOT "/share/wallpapers/ocean_clouds.jpg";
 		wallpaper = image_load(path);
-		image_resize(&wallpaper, SCREEN_WIDTH, SCREEN_HEIGHT, IMAGE_FILL);
 		if (!wallpaper.pixels) {
 			warning("failed to load wallpaper: %s", error_string());
+			return;
+		}
+		if (!image_resize(&wallpaper, SCREEN_WIDTH, SCREEN_HEIGHT, IMAGE_FILL)) {
+			warning("failed to resize wallpaper: %s", error_string());
 			return;
 		}
 	}
@@ -96,22 +93,22 @@ handle_event(MausEvent* event)
 static void
 run(void)
 {
-	MausColor statusbar_color = COLOR_BLACK;
-	statusbar_color.a = 128;
-
 	running = true;
 	MausEvent event = { 0 };
+	View view = {
+		.tiles = tiles,
+		.tiles_count = TILE_LAST,
+	};
 	while (running)  {
-		while (maus_event_poll(ctx, &event)) {
+		while (maus_event_poll(ctx, &event))
 			handle_event(&event);
-			if (event.type == MAUS_EV_RESIZE)
-				maus_resize(ctx, SCREEN_WIDTH, SCREEN_HEIGHT);
-		}
 		maus_clear(ctx, COLOR_BLACK);
 
 		draw_wallpaper();
-		ui_draw_statusbar(ctx, fonts.spleen_8x16, statusbar_color,
-		                  texts[TEXT_STATUS]);
+
+		/* TODO maybe ui_set_view to support transitions */
+		if (!ui_draw_view(ctx, &view))
+			fatal("ui_draw_view: %s", error_string());
 
 		maus_present(ctx);
 		maus_target_fps(ctx, 60);
@@ -129,9 +126,6 @@ setup(void)
 	if (!maus_create_window(ctx))
 		fatal("failed to create Maus window");
 
-	if (!ui_init())
-		fatal("ui_init: %s", error_string());
-
 	/* load fonts */
 	const char* spleen_8x16_path = OPENKETAI_ROOT "/share/fonts/spleen-8x16.bdf";
 	fonts.spleen_8x16 = maus_font_load(spleen_8x16_path);
@@ -145,7 +139,8 @@ main(void)
 	setup();
 	run();
 
-	ui_close();
+	image_free(&wallpaper);
+	maus_font_free(fonts.spleen_8x16);
 	maus_close(ctx);
 
 	return EXIT_SUCCESS;
