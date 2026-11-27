@@ -5,6 +5,7 @@
 #include <io.h>
 #include <ui.h>
 
+#include "draw.h"
 #include "launcher.h"
 #include "clock.h"
 #include "status.h"
@@ -124,11 +125,18 @@ run(void)
 				ui_handle_event(&view, &event);
 		}
 		ui_update_view(&view);
-		maus_clear(ctx, COLOR_BLACK);
-
+		maus_clear(ctx, COLOR_WHITE);
 
 		draw_wallpaper();
-
+		Gradient grad = {
+			.start = (MausColor){240, 0, 0, 0},
+			/* .start = COLOR_BLACK, */
+			.end   = (MausColor){0, 0, 0, 0},
+			.angle = 90,
+			.x_offset = 0,
+			.y_offset = 0,
+		};
+		draw_rectangle_gradient(ctx, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT/2, grad);
 #if 0
 		/* test: resize tile heights */
 		if (tiles[0].height <= 20)
