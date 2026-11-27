@@ -9,6 +9,7 @@ constexpr int SCREEN_HEIGHT = 320;
 constexpr int DRAW_FILL = -1;
 
 constexpr MausColor COLOR_BLUE   = {255, 68,  86,  156};
+constexpr MausColor COLOR_PINK   = {255, 255, 191, 239};
 constexpr MausColor COLOR_YELLOW = {255, 255, 255, 0  };
 constexpr MausColor COLOR_BEIGE  = {255, 255, 242, 219};
 constexpr MausColor COLOR_WHITE  = {255, 255, 255, 255};
