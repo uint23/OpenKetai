@@ -1,6 +1,15 @@
 #ifndef IO_H
 #define IO_H
 
+/* if condition is false, set error string and execute actions */
+#define require(cond, action, ...) \
+do { \
+	if (!(cond)) { \
+		set_error(__VA_ARGS__); \
+		action; \
+	} \
+} while (0)
+
 /* set the error string */
 void set_error(const char* fmt, ...);
 
