@@ -42,6 +42,7 @@ status_event(Tile* self, MausEvent* event)
 void
 status_draw(Tile* self, Maus* area)
 {
+	return;
 	draw_rectangle(area, 0, 0, area->width, area->height,
 	              (MausColor){128, 0, 0, 0}, true);
 

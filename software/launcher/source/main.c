@@ -6,6 +6,7 @@
 #include <ui.h>
 
 #include "launcher.h"
+#include "clock.h"
 #include "status.h"
 
 Maus* ctx = nullptr;
@@ -14,17 +15,17 @@ Fonts fonts = {};
 enum { TILE_STATUS, TILE_CLOCK, TILE_APPS, TILE_LAST };
 static Tile tiles[] = {
 	[TILE_STATUS] = {
-		.height = 20,
+		.height = 1,
+		.focusable = false,
 		.draw = status_draw,
-		.focusable = true,
 		.event = status_event,
 	},
 	[TILE_CLOCK] = {
-		.height = 20,
-		.focusable = true,
-		.focused = true,
-		.draw = status_draw,
-		.event = status_event,
+		.height = 0,
+		.focusable = false,
+		.draw = clock_draw,
+		.event = clock_event,
+		.update = clock_update,
 	},
 	[TILE_APPS] = {
 		.height = UI_FILL,
@@ -122,7 +123,9 @@ run(void)
 			if(!handle_event(&event))
 				ui_handle_event(&view, &event);
 		}
+		ui_update_view(&view);
 		maus_clear(ctx, COLOR_BLACK);
+
 
 		draw_wallpaper();
 
