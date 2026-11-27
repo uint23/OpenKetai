@@ -77,6 +77,26 @@ draw_create_region(Maus* ctx, int x, int y, int width, int height)
 	};
 }
 
+Maus
+draw_create_region_padded(Maus* ctx, int left, int right, int top, int bottom)
+{
+	require(ctx && ctx->bfb, return (Maus){},
+	        "invalid Maus context");
+
+	require(left >= 0 && right >= 0 && top >= 0 && bottom >= 0,
+	        return (Maus){}, "negative padding");
+
+	require((unsigned)left < ctx->width &&
+	        (unsigned)right < ctx->width - left &&
+	        (unsigned)top < ctx->height &&
+	        (unsigned)bottom < ctx->height - top,
+	        return (Maus){}, "padding exceeds buffer bounds");
+
+	return draw_create_region(ctx, left, top,
+	                          ctx->width - left - right,
+	                          ctx->height - top - bottom);
+}
+
 bool
 draw_create_hsplit(Maus* ctx, Maus* left, Maus* right, int width)
 {

@@ -18,7 +18,7 @@ constexpr MausColor COLOR_BLACK  = {255, 0,   0,   0  };
 typedef struct Text Text;
 
 struct Text {
-	const char* text;
+	char* text;
 	MausColor   color;
 
 	struct {
@@ -35,6 +35,9 @@ struct Text {
 
    you should not use these for any purpose other than drawing */
 Maus draw_create_region(Maus* ctx, int x, int y, int width, int height);
+
+/* return a padded region by the specified paddings */
+Maus draw_create_region_padded(Maus* ctx, int left, int right, int top, int bottom);
 
 /* segment a screen buffer region and store left and right segments
    returns true if success else false on failure
