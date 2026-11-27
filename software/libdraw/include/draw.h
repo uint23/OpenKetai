@@ -6,6 +6,7 @@
 
 constexpr int SCREEN_WIDTH = 240;
 constexpr int SCREEN_HEIGHT = 320;
+constexpr int DRAW_FILL = -1;
 
 constexpr MausColor COLOR_BLUE   = {255, 68,  86,  156};
 constexpr MausColor COLOR_YELLOW = {255, 255, 255, 0  };
@@ -45,6 +46,24 @@ bool draw_create_hsplit(Maus* ctx, Maus* left, Maus* right, int width);
 
    you should not use these for any purpose other than drawing */
 bool draw_create_vsplit(Maus* ctx, Maus* top, Maus* bottom, int height);
+
+/* split a buffer to the list of regions
+   width should be an integer or DRAW_FILL
+   DRAW_FILL will automatically take up unused space
+
+   regions should not be used for anything but drawing to
+
+   returns true on success, false on failure and sets error string */
+bool draw_create_hsplit_many(Maus* ctx, Maus* regions, const int* widths, size_t count);
+
+/* split a buffer to the list of regions
+   height should be an integer or DRAW_FILL
+   DRAW_FILL will automatically take up unused space
+
+   regions should not be used for anything but drawing to
+
+   returns true on success, false on failure and sets error string */
+bool draw_create_vsplit_many(Maus* ctx, Maus* regions, const int* heights, size_t count);
 
 /* get x and y positions that center the provided text */
 void draw_get_text_center(Maus* ctx, MausFont* font, const char* text, int* x, int* y);

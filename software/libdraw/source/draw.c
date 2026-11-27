@@ -1,12 +1,63 @@
 #include <draw.h>
 #include <io.h>
 #include <maus.h>
+#include <limits.h>
 #include <string.h>
 
 /* TODO: where to put */
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, lo, hi) MIN(MAX((x), (lo)), (hi))
+
+static bool
+split_many(Maus* ctx, Maus* regions, const int* sizes, size_t count, bool vertical)
+{
+	require(ctx && ctx->bfb && regions && sizes && count,
+	        return false, "invalid split arguments");
+	require(ctx->width && ctx->height &&
+	        ctx->width <= INT_MAX && ctx->height <= INT_MAX &&
+	        ctx->stride >= ctx->width,
+	        return false, "invalid buffer dimensions");
+
+	int remaining = vertical ? ctx->height : ctx->width;
+	size_t fills = 0;
+
+	for (size_t i = 0; i < count; i++) {
+		if (sizes[i] == DRAW_FILL) {
+			fills++;
+			continue;
+		}
+
+		require(sizes[i] > 0 && sizes[i] <= remaining,
+		        return false, "invalid split size (%d)", sizes[i]);
+		remaining -= sizes[i];
+	}
+
+	require(fills <= (size_t)remaining, return false,
+	        "not enough space for fill regions");
+
+	int fill_size = fills ? remaining / (int)fills : 0;
+	int extra = fills ? remaining % (int)fills : 0;
+
+	int pos = 0;
+	for (size_t i = 0; i < count; i++) {
+		int size = sizes[i];
+		if (size == DRAW_FILL) {
+			size = fill_size;
+			if (extra > 0) {
+				size++;
+				extra--;
+			}
+		}
+
+		regions[i] = vertical ?
+		             draw_create_region(ctx, 0, pos, ctx->width, size) :
+		             draw_create_region(ctx, pos, 0, size, ctx->height);
+		pos += size;
+	}
+
+	return true;
+}
 
 Maus
 draw_create_region(Maus* ctx, int x, int y, int width, int height)
@@ -62,6 +113,18 @@ draw_create_vsplit(Maus* ctx, Maus* top, Maus* bottom, int height)
 	*bottom = b;
 
 	return true;
+}
+
+bool
+draw_create_hsplit_many(Maus* ctx, Maus* regions, const int* widths, size_t count)
+{
+	return split_many(ctx, regions, widths, count, false);
+}
+
+bool
+draw_create_vsplit_many(Maus* ctx, Maus* regions, const int* heights, size_t count)
+{
+	return split_many(ctx, regions, heights, count, true);
 }
 
 void
