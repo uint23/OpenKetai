@@ -160,6 +160,11 @@ setup(void)
 	fonts.spleen_8x16 = maus_font_load(spleen_8x16_path);
 	if (!fonts.spleen_8x16)
 		fatal("failed to load font %s", spleen_8x16_path);
+
+	const char* spleen_32x64_path = OPENKETAI_ROOT "/share/fonts/spleen-32x64.bdf";
+	fonts.spleen_32x64 = maus_font_load(spleen_32x64_path);
+	if (!fonts.spleen_32x64)
+		fatal("failed to load font %s", spleen_32x64_path);
 }
 
 int
@@ -170,6 +175,7 @@ main(void)
 
 	image_free(&wallpaper);
 	maus_font_free(fonts.spleen_8x16);
+	maus_font_free(fonts.spleen_32x64);
 	maus_close(ctx);
 
 	return EXIT_SUCCESS;
