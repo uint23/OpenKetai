@@ -78,13 +78,13 @@ draw_get_text_center(Maus* ctx, MausFont* font, const char* text,
 int
 draw_get_text_center_x(Maus* ctx, MausFont* font, const char* text)
 {
-	return (ctx->width - maus_get_text_width(font, text)) / 2;
+	return ((int)ctx->width - maus_get_text_width(font, text)) / 2;
 }
 
 int
 draw_get_text_center_y(Maus* ctx, MausFont* font, const char* text)
 {
-	return (ctx->height - maus_get_text_height(font, text)) / 2;
+	return ((int)ctx->height - maus_get_text_height(font, text)) / 2;
 }
 
 void
