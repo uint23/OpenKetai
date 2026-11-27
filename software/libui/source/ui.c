@@ -20,7 +20,9 @@ find_focused(View* view)
 static void
 focus(View* view, bool reverse)
 {
-	if (!view || !view->tiles || !view->tiles_count)
+	require(view && view->tiles, return, "invalid view");
+
+	if (!view->tiles_count)
 		return;
 
 	size_t count = view->tiles_count;

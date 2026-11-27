@@ -67,7 +67,10 @@ draw_create_vsplit(Maus* ctx, Maus* top, Maus* bottom, int height)
 void
 draw_image(Maus* ctx, const Image* image, int x, int y, MausColor tint)
 {
-	if (!ctx || !ctx->bfb || !image || !image->pixels || !tint.a)
+	require(ctx && ctx->bfb, return, "invalid Maus context");
+	require(image && image->pixels, return, "invalid image");
+
+	if (!tint.a)
 		return;
 
 	/* visible region */
@@ -110,7 +113,9 @@ draw_image(Maus* ctx, const Image* image, int x, int y, MausColor tint)
 void
 draw_rectangle(Maus* ctx, int x, int y, int width, int height, MausColor color, bool fill)
 {
-	if (!ctx || !ctx->bfb || !color.a)
+	require(ctx && ctx->bfb, return, "invalid Maus context");
+
+	if (!color.a)
 		return;
 
 	for (int dy = 0; dy < height; dy++) {

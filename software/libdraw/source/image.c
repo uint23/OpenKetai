@@ -26,10 +26,8 @@ image_load(const char* path)
 	int width = 0;
 	int height = 0;
 	unsigned char* data = path ? stbi_load(path, &width, &height, nullptr, 4) : nullptr;
-	if (!data) {
-		set_error("could not load image: %s", path ? path : "null path");
-		return (Image){};
-	}
+	require(data, return (Image){},
+	        "could not load image: %s", path ? path : "null path");
 
 	/* convert rgba to argb */
 	u32* pixels = (u32*)data;
@@ -50,25 +48,13 @@ image_load(const char* path)
 bool
 image_resize(Image* image, int width, int height, ImageResizeMode mode)
 {
-	if (!image || !image->pixels) {
-		set_error("invalid image");
-		return false;
-	}
-
-	if (!valid_size(image->width, image->height)) {
-		set_error("invalid source image dimensions");
-		return false;
-	}
-
-	if (!valid_size(width, height)) {
-		set_error("invalid target dimensions: %dx%d", width, height);
-		return false;
-	}
-
-	if (mode != IMAGE_FIT && mode != IMAGE_FILL && mode != IMAGE_STRETCH) {
-		set_error("invalid image resize mode: %d", mode);
-		return false;
-	}
+	require(image && image->pixels, return false, "invalid image");
+	require(valid_size(image->width, image->height),
+	        return false, "invalid source image dimensions");
+	require(valid_size(width, height),
+	        return false, "invalid target dimensions: %dx%d", width, height);
+	require(mode == IMAGE_FIT || mode == IMAGE_FILL || mode == IMAGE_STRETCH,
+	        return false, "invalid image resize mode: %d", mode);
 
 	int w = width;
 	int h = height;
@@ -82,10 +68,8 @@ image_resize(Image* image, int width, int height, ImageResizeMode mode)
 
 		double sw = image->width * scale;
 		double sh = image->height * scale;
-		if (sw > INT_MAX - 1 || sh > INT_MAX - 1) {
-			set_error("resized image is too large");
-			return false;
-		}
+		require(sw <= INT_MAX - 1 && sh <= INT_MAX - 1,
+		        return false, "resized image is too large");
 
 		/* round dimensions */
 		w = (int)(sw + 0.5);
@@ -97,10 +81,7 @@ image_resize(Image* image, int width, int height, ImageResizeMode mode)
 			h = 1;
 	}
 
-	if (!valid_size(w, h)) {
-		set_error("resized image is too large");
-		return false;
-	}
+	require(valid_size(w, h), return false, "resized image is too large");
 
 	/* resize */
 	const u32 endian = 1;
@@ -110,19 +91,13 @@ image_resize(Image* image, int width, int height, ImageResizeMode mode)
 		image->width, image->height, 0,
 		nullptr, w, h, 0, layout
 	);
-	if (!pixels) {
-		set_error("could not resize image");
-		return false;
-	}
+	require(pixels, return false, "could not resize image");
 
 	/* pad resized image to target dimensions */
 	if (w != width || h != height) {
 		u32* canvas = malloc((size_t)width * height * sizeof(*canvas));
-		if (!canvas) {
-			free(pixels);
-			set_error("could not allocate image canvas");
-			return false;
-		}
+		require(canvas, { free(pixels); return false; },
+		        "could not allocate image canvas");
 
 		for (size_t i = 0; i < (size_t)width * height; i++)
 			canvas[i] = 0xff000000;
