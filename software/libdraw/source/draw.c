@@ -1,4 +1,5 @@
 #include <draw.h>
+#include <io.h>
 #include <maus.h>
 #include <string.h>
 
@@ -6,6 +7,62 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, lo, hi) MIN(MAX((x), (lo)), (hi))
+
+Maus
+draw_create_region(Maus* ctx, int x, int y, int width, int height)
+{
+	require(ctx && ctx->bfb, return (Maus){}, "invalid Maus context");
+	require(x >= 0 && y >= 0 && width > 0 && height > 0,
+	        return (Maus){}, "invalid region dimensions or position");
+	require((unsigned)x < ctx->width && (unsigned)y < ctx->height &&
+	        (unsigned)width <= ctx->width - x && (unsigned)height <= ctx->height - y,
+	        return (Maus){}, "region exceeds buffer bounds");
+
+	return (Maus){
+		.bfb = ctx->bfb + (size_t)y * ctx->stride + x,
+		.width = width,
+		.height = height,
+		.stride = ctx->stride
+	};
+}
+
+bool
+draw_create_hsplit(Maus* ctx, Maus* left, Maus* right, int width)
+{
+	require(ctx && left && right && left != right &&
+	        width > 0 && (unsigned)width < ctx->width,
+	        return false, "invalid horizontal split");
+
+	Maus l = draw_create_region(ctx, 0, 0, width, ctx->height);
+	Maus r = draw_create_region(ctx, width, 0, ctx->width - width, ctx->height);
+
+	if (!l.bfb || !r.bfb)
+		return false;
+
+	*left = l;
+	*right = r;
+
+	return true;
+}
+
+bool
+draw_create_vsplit(Maus* ctx, Maus* top, Maus* bottom, int height)
+{
+	require(ctx && top && bottom && top != bottom &&
+	        height > 0 && (unsigned)height < ctx->height,
+	        return false, "invalid vertical split");
+
+	Maus t = draw_create_region(ctx, 0, 0, ctx->width, height);
+	Maus b = draw_create_region(ctx, 0, height, ctx->width, ctx->height - height);
+
+	if (!t.bfb || !b.bfb)
+		return false;
+
+	*top = t;
+	*bottom = b;
+
+	return true;
+}
 
 void
 draw_image(Maus* ctx, const Image* image, int x, int y, MausColor tint)

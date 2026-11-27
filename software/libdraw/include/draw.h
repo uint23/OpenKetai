@@ -7,11 +7,11 @@
 constexpr int SCREEN_WIDTH = 240;
 constexpr int SCREEN_HEIGHT = 320;
 
-constexpr MausColor COLOR_BLUE = {255, 68,  86,  156};
+constexpr MausColor COLOR_BLUE   = {255, 68,  86,  156};
 constexpr MausColor COLOR_YELLOW = {255, 255, 255, 0  };
-constexpr MausColor COLOR_BEIGE = {255, 255, 242, 219};
-constexpr MausColor COLOR_WHITE = {255, 255, 255, 255};
-constexpr MausColor COLOR_BLACK = {255, 0,   0,   0  };
+constexpr MausColor COLOR_BEIGE  = {255, 255, 242, 219};
+constexpr MausColor COLOR_WHITE  = {255, 255, 255, 255};
+constexpr MausColor COLOR_BLACK  = {255, 0,   0,   0  };
 
 typedef struct Text Text;
 
@@ -27,6 +27,24 @@ struct Text {
 		int y_offset;
 	} shadow;
 };
+
+/* create a virtual screen buffer region space to draw
+   returns segmented Maus context if success else on failure Maus.bfb is null
+
+   you should not use these for any purpose other than drawing */
+Maus draw_create_region(Maus* ctx, int x, int y, int width, int height);
+
+/* segment a screen buffer region and store left and right segments
+   returns true if success else false on failure
+
+   you should not use these for any purpose other than drawing */
+bool draw_create_hsplit(Maus* ctx, Maus* left, Maus* right, int width);
+
+/* segment a screen buffer buffer and store top and bottom segments
+   returns true if success else false on failure
+
+   you should not use these for any purpose other than drawing */
+bool draw_create_hsplit(Maus* ctx, Maus* top, Maus* bottom, int height);
 
 /* draw an image from (x, y), modulated by tint */
 void draw_image(Maus* ctx, const Image* image, int x, int y, MausColor tint);
