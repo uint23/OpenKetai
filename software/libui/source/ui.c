@@ -57,10 +57,17 @@ ui_draw_view(Maus* ctx, View* view)
 	for (size_t i = 0; i < view->tiles_count; i++) {
 		Tile* tile = &view->tiles[i];
 
-		if (!tile->height)
+		int height = tile->height;
+		if (height == UI_FILL) {
+			require(i == view->tiles_count - 1, return false,
+			        "UI_FILL must be the final tile");
+			height = (int)ctx->height - y;
+		}
+
+		if (!height)
 			continue;
 
-		Maus area = draw_create_region(ctx, 0, y, ctx->width, tile->height);
+		Maus area = draw_create_region(ctx, 0, y, ctx->width, height);
 		if (!area.bfb)
 			return false;
 

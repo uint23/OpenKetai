@@ -3,6 +3,8 @@
 
 #include <draw.h>
 
+constexpr int UI_FILL = -1;
+
 typedef struct View View;
 typedef struct Tile Tile;
 
@@ -12,7 +14,7 @@ struct View {
 };
 
 struct Tile {
-	int  height; /* total height this tile will take */
+	int  height; /* pixels, or UI_FILL for the final tile */
 	bool focusable;
 	bool focused;
 

@@ -25,7 +25,7 @@ static Tile tiles[] = {
 		.draw = status_draw,
 	},
 	[TILE_APPS] = {
-		.height = 20,
+		.height = UI_FILL,
 		.focusable = true,
 		.draw = status_draw,
 	},
@@ -107,12 +107,20 @@ run(void)
 		.tiles_count = TILE_LAST,
 	};
 	gview = &view;
+	static int test_resize_amt = 1;
 	while (running)  {
 		while (maus_event_poll(ctx, &event))
 			handle_event(&event);
 		maus_clear(ctx, COLOR_BLACK);
 
 		draw_wallpaper();
+
+		/* test: resize tile heights */
+		if (tiles[0].height <= 20)
+			test_resize_amt = 1;
+		else if (tiles[0].height >=50)
+			test_resize_amt = -1;
+		tiles[0].height += test_resize_amt;
 
 		/* TODO maybe ui_set_view to support transitions */
 		if (!ui_draw_view(ctx, &view))
