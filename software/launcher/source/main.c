@@ -126,12 +126,14 @@ run(void)
 
 		draw_wallpaper();
 
+#if 0
 		/* test: resize tile heights */
 		if (tiles[0].height <= 20)
 			test_resize_amt = 1;
 		else if (tiles[0].height >=50)
 			test_resize_amt = -1;
 		tiles[0].height += test_resize_amt;
+#endif
 
 		/* TODO maybe ui_set_view to support transitions */
 		if (!ui_draw_view(ctx, &view))
