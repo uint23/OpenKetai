@@ -47,31 +47,20 @@ focus(View* view, bool reverse)
 bool
 ui_draw_view(Maus* ctx, View* view)
 {
-	if (!ctx || !ctx->bfb || !view || !view->tiles) {
-		set_error("invalid view or context");
-		return false;
-	}
+	require(ctx && ctx->bfb && view && view->tiles,
+	        return false, "invalid view or context");
 
 	int y = 0;
 
 	for (size_t i = 0; i < view->tiles_count; i++) {
 		Tile* tile = &view->tiles[i];
 
-		if (tile->height < 0 ||
-		    (unsigned)tile->height > ctx->height - y) {
-			set_error("invalid tile height (%d)", tile->height);
-			return false;
-		}
-
 		if (!tile->height)
 			continue;
 
-		Maus area = {
-			.bfb = ctx->bfb + y * ctx->stride,
-			.width = ctx->width,
-			.height = tile->height,
-			.stride = ctx->stride
-		};
+		Maus area = draw_create_region(ctx, 0, y, ctx->width, tile->height);
+		if (!area.bfb)
+			return false;
 
 		y += area.height;
 
