@@ -44,7 +44,7 @@ bool draw_create_hsplit(Maus* ctx, Maus* left, Maus* right, int width);
    returns true if success else false on failure
 
    you should not use these for any purpose other than drawing */
-bool draw_create_hsplit(Maus* ctx, Maus* top, Maus* bottom, int height);
+bool draw_create_vsplit(Maus* ctx, Maus* top, Maus* bottom, int height);
 
 /* get x and y positions that center the provided text */
 void draw_get_text_center(Maus* ctx, MausFont* font, const char* text, int* x, int* y);
