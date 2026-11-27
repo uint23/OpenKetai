@@ -19,17 +19,22 @@ struct Tile {
 	bool focused;
 
 	/* this function gets called every ui_draw_view
-	   area is a virtual maus area for drawing; you should not use this for
-	   anything other than drawing */
+	   area is a virtual maus area for drawing; you should not use this area
+	   for anything other than drawing */
 	void (*draw)(Tile* self, Maus* area);
 	/* this function should get called every frame to handle events for this
 	   tile. it will also only get called if it's is focused */
 	bool (*event)(Tile* self, MausEvent* event);
+	/* this function should get called before drawing the view */
+	void (*update)(Tile* self);
 };
 
 /* draw satusbar to top of screen buffer
    height is automatically determined by font height */
 void ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color, Text text);
+
+/* Update all tiles in a view, including hidden and unfocused tiles. */
+void ui_update_view(View* view);
 
 /* draw a view to screen buffer
    returns true on success else false and sets error string on failure*/

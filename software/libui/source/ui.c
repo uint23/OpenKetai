@@ -46,6 +46,19 @@ focus(View* view, bool reverse)
 	}
 }
 
+void
+ui_update_view(View* view)
+{
+	require(view && view->tiles, return, "invalid view");
+
+	for (size_t i = 0; i < view->tiles_count; i++) {
+		Tile* tile = &view->tiles[i];
+
+		if (tile->update)
+			tile->update(tile);
+	}
+}
+
 bool
 ui_draw_view(Maus* ctx, View* view)
 {
