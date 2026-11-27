@@ -99,7 +99,10 @@ void draw_rectangle(Maus* ctx, int x, int y, int width, int height,
 void draw_rectangle_gradient(Maus* ctx, int x, int y, int width, int height,
                              Gradient gradient);
 
-/* draw configured text from (x, y) */
+/* draw configured text from (x, y)
+
+   note: x position is adjusted so no matter the glyph (except for
+   space), it will start on the x position specified */
 void draw_text(Maus* ctx, MausFont* font, int x, int y, Text text);
 
 #endif /* DRAW_H */

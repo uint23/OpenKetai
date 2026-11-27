@@ -278,6 +278,12 @@ draw_rectangle_gradient(Maus* ctx, int x, int y, int width, int height,
 void
 draw_text(Maus* ctx, MausFont* font, int x, int y, Text text)
 {
+	if (text.text && *text.text && *text.text != ' ') {
+		int bx;
+		maus_get_text_bounds(font, text.text, &bx, nullptr, nullptr, nullptr);
+		x -= bx;
+	}
+
 	if (text.shadow.enabled) {
 		int shadow_x = x + text.shadow.x_offset;
 		int shadow_y = y + text.shadow.y_offset;
