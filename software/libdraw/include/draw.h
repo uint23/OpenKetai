@@ -46,6 +46,15 @@ bool draw_create_hsplit(Maus* ctx, Maus* left, Maus* right, int width);
    you should not use these for any purpose other than drawing */
 bool draw_create_hsplit(Maus* ctx, Maus* top, Maus* bottom, int height);
 
+/* get x and y positions that center the provided text */
+void draw_get_text_center(Maus* ctx, MausFont* font, const char* text, int* x, int* y);
+
+/* get x position to horizontally center the provided text */
+int draw_get_text_center_x(Maus* ctx, MausFont* font, const char* text);
+
+/* get y position to vertically center the provided text */
+int draw_get_text_center_y(Maus* ctx, MausFont* font, const char* text);
+
 /* draw an image from (x, y), modulated by tint */
 void draw_image(Maus* ctx, const Image* image, int x, int y, MausColor tint);
 

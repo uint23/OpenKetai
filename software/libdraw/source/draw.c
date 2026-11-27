@@ -65,6 +65,29 @@ draw_create_vsplit(Maus* ctx, Maus* top, Maus* bottom, int height)
 }
 
 void
+draw_get_text_center(Maus* ctx, MausFont* font, const char* text,
+                 int* x, int* y)
+{
+	if (x)
+		*x = draw_get_text_center_x(ctx, font, text);
+
+	if (y)
+		*y = draw_get_text_center_y(ctx, font, text);
+}
+
+int
+draw_get_text_center_x(Maus* ctx, MausFont* font, const char* text)
+{
+	return (ctx->width - maus_get_text_width(font, text)) / 2;
+}
+
+int
+draw_get_text_center_y(Maus* ctx, MausFont* font, const char* text)
+{
+	return (ctx->height - maus_get_text_height(font, text)) / 2;
+}
+
+void
 draw_image(Maus* ctx, const Image* image, int x, int y, MausColor tint)
 {
 	require(ctx && ctx->bfb, return, "invalid Maus context");

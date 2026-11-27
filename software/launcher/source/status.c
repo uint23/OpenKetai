@@ -9,7 +9,7 @@ status_draw(Tile* self, Maus* area)
 	draw_rectangle(area, 0, 0, area->width, area->height,
 	              (MausColor){128, 0, 0, 0}, true);
 
-	Text text = {
+	Text text_conf = {
 		.text = "Hello OpenKetai",
 		.color = self->focused ? COLOR_YELLOW : COLOR_WHITE,
 		.shadow.enabled = true,
@@ -18,5 +18,7 @@ status_draw(Tile* self, Maus* area)
 		.shadow.y_offset = 1,
 	};
 
-	draw_text(area, fonts.spleen_8x16, 0, 0, text);
+	int x, y;
+	draw_get_text_center(area, fonts.spleen_8x16, text_conf.text, &x, &y);
+	draw_text(area, fonts.spleen_8x16, x, y, text_conf);
 }
