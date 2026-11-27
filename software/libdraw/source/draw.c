@@ -1,6 +1,6 @@
 #include <draw.h>
 #include <io.h>
-#include <maus.h>
+#include <math.h>
 #include <limits.h>
 #include <string.h>
 
@@ -8,6 +8,17 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, lo, hi) MIN(MAX((x), (lo)), (hi))
+
+MausColor
+lerp_color(MausColor a, MausColor b, float t)
+{
+	return (MausColor){
+		.a = a.a + (b.a - a.a) * t,
+		.r = a.r + (b.r - a.r) * t,
+		.g = a.g + (b.g - a.g) * t,
+		.b = a.b + (b.b - a.b) * t,
+	};
+}
 
 static bool
 split_many(Maus* ctx, Maus* regions, const int* sizes, size_t count, bool vertical)
@@ -228,6 +239,38 @@ draw_rectangle(Maus* ctx, int x, int y, int width, int height, MausColor color, 
 		for (int dx = 0; dx < width; dx++) {
 			if (fill || dx == 0 || dy == 0 || dx == width - 1 || dy == height - 1)
 				maus_set_pixel(ctx, x + dx, y + dy, color);
+		}
+	}
+}
+
+void
+draw_rectangle_gradient(Maus* ctx, int x, int y, int width, int height,
+                        Gradient gradient)
+{
+	if (width <= 0 || height <= 0)
+		return;
+
+	float rad = gradient.angle * 0.01745329252f;
+	float dx = cosf(rad);
+	float dy = sinf(rad);
+
+	float w = (width - 1) * dx;
+	float h = (height - 1) * dy;
+
+	float min = fminf(0, w) + fminf(0, h);
+	float max = fmaxf(0, w) + fmaxf(0, h);
+	float range = max - min;
+
+	for (int j = 0; j < height; j++) {
+		for (int i = 0; i < width; i++) {
+			float pos = (i - gradient.x_offset) * dx +
+			            (j - gradient.y_offset) * dy;
+
+			float t = range > 0 ? (pos - min) / range : 0;
+			t = fminf(1.0f, fmaxf(0.0f, t));
+
+			maus_set_pixel(ctx, x + i, y + j,
+			               lerp_color(gradient.start, gradient.end, t));
 		}
 	}
 }

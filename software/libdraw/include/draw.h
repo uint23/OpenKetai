@@ -15,11 +15,21 @@ constexpr MausColor COLOR_BEIGE  = {255, 255, 242, 219};
 constexpr MausColor COLOR_WHITE  = {255, 255, 255, 255};
 constexpr MausColor COLOR_BLACK  = {255, 0,   0,   0  };
 
+typedef struct Gradient Gradient;
 typedef struct Text Text;
 
+struct Gradient {
+	MausColor start;
+	MausColor end;
+
+	int   x_offset;
+	int   y_offset;
+	float angle;
+};
+
 struct Text {
-	char* text;
-	MausColor   color;
+	char*     text;
+	MausColor color;
 
 	struct {
 		bool      enabled;
@@ -84,6 +94,10 @@ void draw_image(Maus* ctx, const Image* image, int x, int y, MausColor tint);
 /* draw a rectangle of from (x, y). no fill will use a 1px wireframe */
 void draw_rectangle(Maus* ctx, int x, int y, int width, int height,
                     MausColor color, bool fill);
+
+/* draw a rectangle with a rectangle gradient */
+void draw_rectangle_gradient(Maus* ctx, int x, int y, int width, int height,
+                             Gradient gradient);
 
 /* draw configured text from (x, y) */
 void draw_text(Maus* ctx, MausFont* font, int x, int y, Text text);
