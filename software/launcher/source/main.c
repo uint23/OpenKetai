@@ -17,17 +17,20 @@ static Tile tiles[] = {
 		.height = 20,
 		.draw = status_draw,
 		.focusable = true,
+		.event = status_event,
 	},
 	[TILE_CLOCK] = {
 		.height = 20,
 		.focusable = true,
 		.focused = true,
 		.draw = status_draw,
+		.event = status_event,
 	},
 	[TILE_APPS] = {
 		.height = UI_FILL,
 		.focusable = true,
 		.draw = status_draw,
+		.event = status_event,
 	},
 };
 
@@ -55,12 +58,13 @@ draw_wallpaper(void)
 	draw_image(ctx, &wallpaper, 0, 0, COLOR_WHITE);
 }
 
-static void
+static bool
 handle_event(MausEvent* event)
 {
 	switch (event->type) {
 	case MAUS_EV_CLOSE:
 		running = false;
+		return true;
 		break;
 
 	case MAUS_EV_KEY: {
@@ -72,13 +76,16 @@ handle_event(MausEvent* event)
 
 		if (key == MAUS_KEY_SHIFT_R) {
 			ui_focus_next(gview);
+			return true;
 		}
 		if (key == MAUS_KEY_ENTER) {
 			ui_focus_previous(gview);
+			return true;
 		}
 		if (key == MAUS_KEY_Q) {
 			print("q pressed, quitting");
 			running = false;
+			return true;
 		}
 
 		fflush(stdout);
@@ -95,6 +102,8 @@ handle_event(MausEvent* event)
 	default:
 		warning("unhandled event type [%d]", event->type);
 	}
+
+	return false;
 }
 
 static void
@@ -109,8 +118,10 @@ run(void)
 	gview = &view;
 	static int test_resize_amt = 1;
 	while (running)  {
-		while (maus_event_poll(ctx, &event))
-			handle_event(&event);
+		while (maus_event_poll(ctx, &event)) {
+			if(!handle_event(&event))
+				ui_handle_event(&view, &event);
+		}
 		maus_clear(ctx, COLOR_BLACK);
 
 		draw_wallpaper();

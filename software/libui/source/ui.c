@@ -106,3 +106,17 @@ ui_focus_previous(View* view)
 	focus(view, true);
 }
 
+bool
+ui_handle_event(View* view, MausEvent* event)
+{
+	require(view && view->tiles && event, return false, "invalid view or event");
+
+	int index = find_focused(view);
+	if (index < 0)
+		return false;
+
+	Tile* tile = &view->tiles[index];
+	return tile->event ? tile->event(tile, event) : false;
+}
+
+

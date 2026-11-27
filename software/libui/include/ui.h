@@ -22,6 +22,9 @@ struct Tile {
 	   area is a virtual maus area for drawing; you should not use this for
 	   anything other than drawing */
 	void (*draw)(Tile* self, Maus* area);
+	/* this function should get called every frame to handle events for this
+	   tile. it will also only get called if it's is focused */
+	bool (*event)(Tile* self, MausEvent* event);
 };
 
 /* draw satusbar to top of screen buffer
@@ -38,6 +41,9 @@ void ui_focus_next(View* view);
 /* focus previous focusable tile */
 void ui_focus_previous(View* view);
 
+/* pass events to focused tile's event handler
+   returns true on success, false and sets error string on failure  */
+bool ui_handle_event(View* view, MausEvent* event);
 
 #endif /* UI_H */
 
