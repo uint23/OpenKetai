@@ -58,7 +58,8 @@ bool
 clock_event(Tile* self, MausEvent* event)
 {
 	return false;
-	(void) event, self;
+	(void) event;
+	(void) self;
 }
 
 void
