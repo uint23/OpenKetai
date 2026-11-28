@@ -8,19 +8,13 @@
 #include "draw.h"
 #include "launcher.h"
 #include "clock.h"
-#include "status.h"
+#include "apps.h"
 
 Maus* ctx = nullptr;
 Fonts fonts = {};
 
-enum { TILE_STATUS, TILE_CLOCK, TILE_APPS, TILE_LAST };
+enum { TILE_CLOCK, TILE_APPS, TILE_LAST };
 static Tile tiles[] = {
-	[TILE_STATUS] = {
-		.height = 1,
-		.focusable = false,
-		.draw = status_draw,
-		.event = status_event,
-	},
 	[TILE_CLOCK] = {
 		.height = 0,
 		.focusable = false,
@@ -31,8 +25,10 @@ static Tile tiles[] = {
 	[TILE_APPS] = {
 		.height = UI_FILL,
 		.focusable = true,
-		.draw = status_draw,
-		.event = status_event,
+		.focused = true,
+		.draw = apps_draw,
+		.event = apps_event,
+		.update = apps_update,
 	},
 };
 
