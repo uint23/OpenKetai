@@ -5,6 +5,7 @@
 #include <io.h>
 #include <ui.h>
 
+#include "config.h"
 #include "draw.h"
 #include "launcher.h"
 #include "clock.h"
@@ -172,6 +173,12 @@ setup(void)
 	fonts.spleen_32x64 = maus_font_load(spleen_32x64_path);
 	if (!fonts.spleen_32x64)
 		fatal("failed to load font %s", spleen_32x64_path);
+
+	/* load config */
+	Config* config = config_load(OPENKETAI_ROOT "/etc/launcher.ini");
+	if (!config)
+		warning("%s", error_string());
+	config_free(config);
 }
 
 int

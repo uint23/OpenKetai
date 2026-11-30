@@ -19,6 +19,7 @@ libmaus_dep = dependency(
 )
 
 subdir('libio')
+subdir('libconfig')
 subdir('libdraw')
 subdir('libui')
 
