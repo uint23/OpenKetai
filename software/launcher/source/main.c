@@ -115,7 +115,6 @@ run(void)
 		.tiles_count = TILE_LAST,
 	};
 	gview = &view;
-	static int test_resize_amt = 1;
 	while (running)  {
 		while (maus_event_poll(ctx, &event)) {
 			if(!handle_event(&event))
