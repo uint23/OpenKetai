@@ -10,6 +10,7 @@ project(
 add_project_arguments(
   '-DULE_SHORT_TYPE_NAMES',
   '-DOPENKETAI_ROOT="' + (meson.project_source_root() / '..' / 'root') + '"',
+  '-DOPENKETAI_CONFIG_ROOT=OPENKETAI_ROOT "/etc"',
   language: 'c',
 )
 

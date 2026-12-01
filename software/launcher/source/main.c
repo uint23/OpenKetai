@@ -174,7 +174,7 @@ setup(void)
 		fatal("failed to load font %s", spleen_32x64_path);
 
 	/* load config */
-	Config* config = config_load(OPENKETAI_ROOT "/etc/launcher.ini");
+	Config* config = config_load(OPENKETAI_CONFIG_ROOT "/launcher.ini");
 	if (!config)
 		warning("%s", error_string());
 	config_free(config);
