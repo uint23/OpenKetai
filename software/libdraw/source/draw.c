@@ -2,7 +2,6 @@
 #include <io.h>
 #include <math.h>
 #include <limits.h>
-#include <string.h>
 
 /* TODO: where to put */
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -200,29 +199,15 @@ draw_image(Maus* ctx, const Image* image, int x, int y, MausColor tint)
 		return;
 
 	bool untinted = MAUS_UNPACK_COL(tint) == 0xffffffffu;
-	int count = right - left;
 	for (int py = top; py < bottom; py++) {
-		const u32* src = image->pixels + (size_t)(py - y) * image->width + (left - x);
-		/* copy opaque, untinted rows directly */
-		if (untinted) {
-			int i = 0;
-			while (i < count && (src[i] >> 24) == 255)
-				i++;
-
-			if (i == count) {
-				memcpy(&MAUS_PIXEL_AT(ctx, left, py), src, (size_t)count * sizeof(*src));
-				continue;
-			}
-		}
-
-		/* modulate each channel, then draw with alpha blending */
-		for (int i = 0; i < count; i++) {
-			MausColor color = MAUS_PACK_COL(src[i]);
+		const u32* row = image->pixels + (size_t)(py - y) * image->width;
+		for (int px = left; px < right; px++) {
+			MausColor color = MAUS_PACK_COL(row[px - x]);
 
 			if (!untinted)
 				color = maus_color_tint(color, tint);
 
-			maus_set_pixel(ctx, left + i, py, color);
+			maus_set_pixel(ctx, px, py, color);
 		}
 	}
 }
