@@ -12,6 +12,7 @@ add_project_arguments(
   '-DOPENKETAI_ROOT="' + (meson.project_source_root() / '..' / 'root') + '"',
   '-DOPENKETAI_CONFIG_ROOT=OPENKETAI_ROOT "/etc"',
   '-DOPENKETAI_SKIN_ROOT=OPENKETAI_ROOT "/share/skins"',
+  '-DOPENKETAI_FONT_ROOT=OPENKETAI_ROOT "/share/fonts"',
   '-DOPENKETAI_DEFAULT_SKIN="aero"',
   language: 'c',
 )
