@@ -99,7 +99,7 @@ handle_event(MausEvent* event)
 	case MAUS_EV_RESIZE:
 	case MAUS_EV_LAST:
 	default:
-		warning("unhandled event type [%d]", event->type);
+		break;
 	}
 
 	return false;
