@@ -13,6 +13,7 @@
 
 Maus* ctx = nullptr;
 Fonts fonts = {};
+Skin skin = {};
 
 enum { TILE_CLOCK, TILE_APPS, TILE_LAST };
 static Tile tiles[] = {
@@ -177,6 +178,16 @@ setup(void)
 	Config* config = config_load(OPENKETAI_CONFIG_ROOT "/launcher.ini");
 	if (!config)
 		warning("%s", error_string());
+
+	const char* name = config ? config_get(config, "appearance", "skin") : nullptr;
+	skin = skin_load(name);
+	if (!skin.config && name) {
+		warning("%s", error_string());
+		skin = skin_load(nullptr);
+	}
+	if (!skin.config)
+		warning("%s", error_string());
+
 	config_free(config);
 }
 
@@ -187,6 +198,7 @@ main(void)
 	run();
 
 	image_free(&wallpaper);
+	skin_free(&skin);
 	maus_font_free(fonts.spleen_8x16);
 	maus_font_free(fonts.spleen_32x64);
 	maus_close(ctx);

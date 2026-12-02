@@ -1,3 +1,6 @@
+#include <stdlib.h>
+#include <string.h>
+
 #include <patch.h>
 #include <io.h>
 
@@ -57,9 +60,15 @@ patch_resize(Patch* patch, int width, int height)
 Patch
 patch_init(const char* path, int width, int height)
 {
-	Patch patch = {.path = path};
-	require(patch_resize(&patch, width, height), return (Patch){},
-	        "patch_init: %s", error_string());
+	require(path, return (Patch){}, "invalid patch path");
+
+	Patch patch = {.path = strdup(path)};
+	require(patch.path, return (Patch){}, "failed to copy patch path");
+
+	if (!patch_resize(&patch, width, height)) {
+		patch_free(&patch);
+		return (Patch){};
+	}
 
 	return patch;
 }
@@ -71,6 +80,7 @@ patch_free(Patch* patch)
 		return;
 
 	image_free(&patch->image);
+	free(patch->path);
 	*patch = (Patch){};
 }
 

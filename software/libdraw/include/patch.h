@@ -8,12 +8,12 @@ typedef struct Patch Patch;
 struct Patch {
 	int         width;
 	int         height;
-	const char* path;
+	char*       path;
 	Image       image;
 };
 
-/* create a patch from an image. returns patch on success else empty patch and
-   sets error string on failure */
+/* create a patch from an image and copy its path. returns patch on success
+   else empty patch and sets error string */
 Patch patch_init(const char* path, int width, int height);
 
 /* reload and resize a patch. returns true on success else returns false
