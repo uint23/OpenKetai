@@ -4,6 +4,7 @@
 #include <uletypes.h>
 
 typedef struct Image Image;
+typedef struct Rectangle Rectangle;
 
 typedef enum {
 	IMAGE_FIT,
@@ -17,8 +18,25 @@ struct Image {
 	int  height;
 };
 
+/* TODO libcommon? */
+struct Rectangle {
+	int x;
+	int y;
+	int width;
+	int height;
+};
+
+/* create a transparent image. returns an empty image and sets error string
+   on failure */
+Image image_create(int width, int height);
+
 /* load an image from path; returns an empty image on failure */
 Image image_load(const char* path);
+
+/* copy and scale a region between separate images without alpha blending.
+   returns true on success else returns false and sets error string */
+bool image_blit(Image* dst, Rectangle target,
+                const Image* src, Rectangle source);
 
 /* resize an image */
 bool image_resize(Image* image, int width, int height, ImageResizeMode mode);

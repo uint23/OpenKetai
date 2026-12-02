@@ -3,7 +3,7 @@ libdraw_inc = include_directories('include')
 
 libdraw = static_library(
   'draw',
-  ['source/draw.c', 'source/image.c'],
+  ['source/draw.c', 'source/image.c', 'source/patch.c'],
   include_directories: [libdraw_inc, include_directories('vendor', is_system: true)],
   dependencies: [libmaus_dep, libio_dep, libdraw_math],
 )
