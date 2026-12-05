@@ -19,5 +19,13 @@
    returns false and sets error string on failure */
 bool hex_to_u32(const char* hex, u32* value);
 
+/* parse an integer from a string. returns false and sets error string on
+   failure */
+bool str_to_int(const char* str, int* value);
+
+/* parse a boolean from a string. returns false and sets error string on
+   failure */
+bool str_to_bool(const char* str, bool* value);
+
 #endif /* COMMON_H */
 

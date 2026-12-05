@@ -1,3 +1,8 @@
+#include <errno.h>
+#include <limits.h>
+#include <stdlib.h>
+#include <string.h>
+
 #include <common.h>
 #include <io.h>
 
@@ -33,5 +38,31 @@ hex_to_u32(const char* hex, u32* value)
 	}
 
 	*value = n;
+	return true;
+}
+
+bool
+str_to_int(const char* str, int* value)
+{
+	require(str && value, return false, "invalid integer arguments");
+
+	char* end;
+	errno = 0;
+	long n = strtol(str, &end, 10);
+	require(end != str && !*end && !errno && n >= INT_MIN && n <= INT_MAX,
+	        return false, "invalid integer");
+
+	*value = (int)n;
+	return true;
+}
+
+bool
+str_to_bool(const char* str, bool* value)
+{
+	require(str && value, return false, "invalid boolean arguments");
+
+	bool enabled = !strcmp(str, "true");
+	require(enabled || !strcmp(str, "false"), return false, "invalid boolean");
+	*value = enabled;
 	return true;
 }
