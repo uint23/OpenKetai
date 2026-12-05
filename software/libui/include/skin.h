@@ -2,13 +2,25 @@
 #define SKIN_H
 
 #include <config.h>
+#include <maus.h>
 #include <patch.h>
 
 typedef struct Skin Skin;
 
+typedef enum {
+	S1,
+	S2,
+	S3,
+	S4,
+	S5,
+	S6,
+	FONT_SIZE_LAST,
+} FontSize;
+
 struct Skin {
-	char*   name;
-	Config* config;
+	char*     name;
+	Config*   config;
+	MausFont* fonts[FONT_SIZE_LAST];
 };
 
 /* load a skin by directory name, or default skin if name is null. returns an

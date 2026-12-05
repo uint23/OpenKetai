@@ -6,6 +6,16 @@
 #include <io.h>
 #include <ui.h>
 
+static Skin* gskin = nullptr;
+
+MausFont*
+ui_get_font(FontSize size)
+{
+	require(gskin && size >= 0 && size < FONT_SIZE_LAST,
+	        return nullptr, "invalid skin or font size");
+	return gskin->fonts[size];
+}
+
 static int
 find_focused(View* view)
 {
@@ -132,4 +142,9 @@ ui_handle_event(View* view, MausEvent* event)
 	return tile->event ? tile->event(tile, event) : false;
 }
 
+void
+ui_set_skin(Skin* skin)
+{
+	gskin = skin;
+}
 
