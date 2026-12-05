@@ -38,21 +38,25 @@ static App apps[] = {
 
 static constexpr int APP_COUNT = sizeof(apps) / sizeof(*apps);
 static constexpr int PADDING = 8;
-static constexpr int ROW_HEIGHT = 24;
 
 static int current_focused = 0;
 
 void
 apps_draw(Tile* self, Maus* area)
 {
-	int visible = MIN(APP_COUNT, (int)area->height / ROW_HEIGHT);
+	MausFont* font = ui_get_font(S3);
+	if (!font)
+		return;
+
+	int row_height = maus_get_text_height(font, "T") + 8;
+	int visible = MIN(APP_COUNT, (int)area->height / row_height);
 	if (!visible)
 		return;
 
 	int scroll = CLAMP(current_focused - visible / 2,
 	                   0, APP_COUNT - visible);
 
-	int y = ((int)area->height - visible * ROW_HEIGHT) / 2;
+	int y = ((int)area->height - visible * row_height) / 2;
 
 	Text text = {
 		.shadow.enabled = true,
@@ -61,17 +65,17 @@ apps_draw(Tile* self, Maus* area)
 		.shadow.y_offset = 1,
 	};
 
-	for (int i = scroll; i < scroll + visible; i++, y += ROW_HEIGHT) {
+	for (int i = scroll; i < scroll + visible; i++, y += row_height) {
 		bool focused = self->focused && i == current_focused;
 
 		if (focused)
-			draw_rectangle(area, 0, y, area->width, ROW_HEIGHT,
+			draw_rectangle(area, 0, y, area->width, row_height,
 			               (MausColor){64, 0, 0, 0}, true);
 
 		text.color = focused ? COLOR_YELLOW : COLOR_WHITE;
 		text.text = apps[i].title;
 
-		draw_text(area, fonts.spleen_8x16, PADDING, y + 4, text);
+		draw_text(area, font, PADDING, y + 4, text);
 	}
 }
 

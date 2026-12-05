@@ -12,8 +12,7 @@
 #include "apps.h"
 
 Maus* ctx = nullptr;
-Fonts fonts = {};
-Skin skin = {};
+static Skin skin = {};
 
 enum { TILE_CLOCK, TILE_APPS, TILE_LAST };
 static Tile tiles[] = {
@@ -163,17 +162,6 @@ setup(void)
 	if (!maus_create_window(ctx))
 		fatal("failed to create Maus window");
 
-	/* load fonts */
-	const char* spleen_8x16_path = OPENKETAI_ROOT "/share/fonts/spleen-8x16.bdf";
-	fonts.spleen_8x16 = maus_font_load(spleen_8x16_path);
-	if (!fonts.spleen_8x16)
-		fatal("failed to load font %s", spleen_8x16_path);
-
-	const char* spleen_32x64_path = OPENKETAI_ROOT "/share/fonts/spleen-32x64.bdf";
-	fonts.spleen_32x64 = maus_font_load(spleen_32x64_path);
-	if (!fonts.spleen_32x64)
-		fatal("failed to load font %s", spleen_32x64_path);
-
 	/* load config */
 	Config* config = config_load(OPENKETAI_CONFIG_ROOT "/launcher.ini");
 	if (!config)
@@ -186,8 +174,9 @@ setup(void)
 		skin = skin_load(nullptr);
 	}
 	if (!skin.config)
-		warning("%s", error_string());
+		fatal("%s", error_string());
 
+	ui_set_skin(&skin);
 	config_free(config);
 }
 
@@ -198,9 +187,8 @@ main(void)
 	run();
 
 	image_free(&wallpaper);
+	ui_set_skin(nullptr);
 	skin_free(&skin);
-	maus_font_free(fonts.spleen_8x16);
-	maus_font_free(fonts.spleen_32x64);
 	maus_close(ctx);
 
 	return EXIT_SUCCESS;

@@ -77,8 +77,8 @@ clock_update(Tile* self)
 		memcpy(gdate.text, INVALID_DATE, strlen(gdate.text));
 	}
 
-	gfontlarge = fonts.spleen_32x64;
-	gfontsmall = fonts.spleen_8x16;
+	gfontlarge = ui_get_font(S6);
+	gfontsmall = ui_get_font(S3);
 	if (!gfontsmall || !gfontlarge)
 		return;
 
