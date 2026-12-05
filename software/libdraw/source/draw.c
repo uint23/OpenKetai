@@ -1,12 +1,8 @@
+#include <common.h>
 #include <draw.h>
 #include <io.h>
 #include <math.h>
 #include <limits.h>
-
-/* TODO: where to put */
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-#define CLAMP(x, lo, hi) MIN(MAX((x), (lo)), (hi))
 
 MausColor
 lerp_color(MausColor a, MausColor b, float t)
@@ -190,10 +186,10 @@ draw_image(Maus* ctx, const Image* image, int x, int y, MausColor tint)
 		return;
 
 	/* visible region */
-	int left   = MAX(x, 0);
-	int top    = MAX(y, 0);
-	int right  = MIN(x + image->width,  (int)ctx->width);
-	int bottom = MIN(y + image->height, (int)ctx->height);
+	int left   = max(x, 0);
+	int top    = max(y, 0);
+	int right  = min(x + image->width,  (int)ctx->width);
+	int bottom = min(y + image->height, (int)ctx->height);
 
 	if (left >= right || top >= bottom)
 		return;

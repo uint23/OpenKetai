@@ -1,13 +1,9 @@
+#include <common.h>
 #include <draw.h>
 #include <io.h>
 
 #include "launcher.h"
 #include "apps.h"
-
-/* TODO: where to put */
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-#define CLAMP(x, lo, hi) MIN(MAX((x), (lo)), (hi))
 
 typedef struct App App;
 
@@ -49,11 +45,11 @@ apps_draw(Tile* self, Maus* area)
 		return;
 
 	int row_height = maus_get_text_height(font, "T") + 8;
-	int visible = MIN(APP_COUNT, (int)area->height / row_height);
+	int visible = min(APP_COUNT, (int)area->height / row_height);
 	if (!visible)
 		return;
 
-	int scroll = CLAMP(current_focused - visible / 2,
+	int scroll = clamp(current_focused - visible / 2,
 	                   0, APP_COUNT - visible);
 
 	int y = ((int)area->height - visible * row_height) / 2;
