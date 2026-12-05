@@ -3,10 +3,34 @@
 #include <inttypes.h>
 
 #include <draw.h>
+#include <common.h>
 #include <io.h>
 #include <ui.h>
 
 static Skin* gskin = nullptr;
+
+static bool
+load_text_style(const char* section, Text* text, FontSize* size)
+{
+	const char* font = skin_get_option(gskin, section, "font_size");
+	require(font && font[0] == 's' && font[1] >= '1' &&
+	        font[1] <= '6' && !font[2], return false, "invalid font size");
+
+	u32 color, shadow;
+	if (!hex_to_u32(skin_get_option(gskin, section, "text_color"), &color) ||
+	    !hex_to_u32(skin_get_option(gskin, section, "shadow_color"), &shadow) ||
+	    !str_to_bool(skin_get_option(gskin, section, "shadow_enabled"), &text->shadow.enabled) ||
+	    !str_to_int(skin_get_option(gskin, section, "shadow_x_offset"), &text->shadow.x_offset) ||
+	    !str_to_int(skin_get_option(gskin, section, "shadow_y_offset"), &text->shadow.y_offset))
+		return false;
+
+	require(color <= 0xffffff && shadow <= 0xffffff,
+	        return false, "invalid RGB color");
+	text->color = MAUS_PACK_COL(0xff000000u | color);
+	text->shadow.color = MAUS_PACK_COL(0xff000000u | shadow);
+	*size = (FontSize)(font[1] - '1');
+	return true;
+}
 
 MausFont*
 ui_get_font(FontSize size)
@@ -153,6 +177,22 @@ ui_create_button(Button* button, int width, int height)
 {
 	require(button && gskin, return false, "invalid button or skin");
 
+	Text text = button->text;
+	FontSize size;
+	if (!load_text_style("button", &text, &size) ||
+	    !ui_resize_button(button, width, height))
+		return false;
+
+	button->text = text;
+	button->font_size = size;
+	return true;
+}
+
+bool
+ui_resize_button(Button* button, int width, int height)
+{
+	require(button && gskin, return false, "invalid button or skin");
+
 	Button next = {};
 	Patch* patches[] = {
 		&next.patches.normal,
@@ -172,12 +212,6 @@ ui_create_button(Button* button, int width, int height)
 	ui_free_button(button);
 	button->patches = next.patches;
 	return true;
-}
-
-bool
-ui_resize_button(Button* button, int width, int height)
-{
-	return ui_create_button(button, width, height);
 }
 
 void
