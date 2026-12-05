@@ -3,16 +3,16 @@
 
 #include <uletypes.h>
 
-/* returns the minimum of two values. arguments
-   must not have side effects */
+/* a macro that evaluates the minimum of two values. arguments must not have
+   side effects */
 #define min(a, b) ((a) < (b) ? (a) : (b))
 
-/* returns the maximum of two values. arguments
-   must not have side effects */
+/* a macro that evaluates the maximum of two values. arguments must not have
+   side effects */
 #define max(a, b) ((a) > (b) ? (a) : (b))
 
-/* returns the value restricted by the two bounds.
-   arguments must not have side effects */
+/* a macro that evaluates the value restricted by the two bounds. arguments
+   must not have side effects */
 #define clamp(x, lo, hi) min(max((x), (lo)), (hi))
 
 /* parse a hexadecimal color string. it can be prefixed by # or 0x.
