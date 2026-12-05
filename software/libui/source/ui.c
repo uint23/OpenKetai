@@ -104,20 +104,6 @@ ui_draw_view(Maus* ctx, View* view)
 }
 
 void
-ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color, Text text)
-{
-	int height = 2 + 2 +
-	             maus_get_text_height(font, "T");
-	draw_rectangle(ctx, 0, 0, SCREEN_WIDTH, height, color, true);
-
-	/* tmp: fill statusbar with ticks */
-	char ticks[256] = {};
-	snprintf(ticks, 256, "%"PRIu64, (uint64_t)maus_get_time_ns());
-	text.text = ticks;
-	draw_text(ctx, font, 3, 3, text);
-}
-
-void
 ui_focus_next(View* view)
 {
 	focus(view, false);
@@ -146,5 +132,92 @@ void
 ui_set_skin(Skin* skin)
 {
 	gskin = skin;
+}
+
+void
+ui_draw_statusbar(Maus* ctx, MausFont* font, MausColor color, Text text)
+{
+	int height = 2 + 2 +
+	             maus_get_text_height(font, "T");
+	draw_rectangle(ctx, 0, 0, SCREEN_WIDTH, height, color, true);
+
+	/* tmp: fill statusbar with ticks */
+	char ticks[256] = {};
+	snprintf(ticks, 256, "%"PRIu64, (uint64_t)maus_get_time_ns());
+	text.text = ticks;
+	draw_text(ctx, font, 3, 3, text);
+}
+
+bool
+ui_create_button(Button* button, int width, int height)
+{
+	require(button && gskin, return false, "invalid button or skin");
+
+	Button next = {};
+	Patch* patches[] = {
+		&next.patches.normal,
+		&next.patches.focused,
+		&next.patches.pressed,
+	};
+	const char* states[] = {"normal", "focused", "pressed"};
+
+	for (size_t i = 0; i < sizeof(patches) / sizeof(*patches); i++) {
+		*patches[i] = skin_create_patch(gskin, "button", states[i], width, height);
+		if (!patches[i]->image.pixels) {
+			ui_free_button(&next);
+			return false;
+		}
+	}
+
+	ui_free_button(button);
+	button->patches = next.patches;
+	return true;
+}
+
+bool
+ui_resize_button(Button* button, int width, int height)
+{
+	return ui_create_button(button, width, height);
+}
+
+void
+ui_free_button(Button* button)
+{
+	if (!button)
+		return;
+
+	patch_free(&button->patches.normal);
+	patch_free(&button->patches.focused);
+	patch_free(&button->patches.pressed);
+}
+
+void
+ui_draw_button(Maus* area, const Button* button)
+{
+	require(area && area->bfb && button, return, "invalid button or area");
+
+	const Patch* patch = &button->patches.normal;
+	if (button->pressed)
+		patch = &button->patches.pressed;
+	else if (button->focused)
+		patch = &button->patches.focused;
+
+	require(patch->image.pixels && patch->width == (int)area->width &&
+	        patch->height == (int)area->height,
+	        return, "invalid button patch dimensions");
+
+	draw_image(area, &patch->image, 0, 0, COLOR_WHITE);
+
+	/* TODO: @world the require */
+	if (!button->text.text)
+		return;
+
+	MausFont* font = ui_get_font(button->font_size);
+	if (!font)
+		return;
+
+	int x, y;
+	draw_get_text_center(area, font, button->text.text, &x, &y);
+	draw_text(area, font, x, y, button->text);
 }
 
